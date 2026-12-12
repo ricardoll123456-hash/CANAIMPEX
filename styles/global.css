@@ -424,6 +424,13 @@ footer {
   align-items: start;
   padding-block: 84px;
 }
+.contact-email {
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
 .contact h1 {
   font-size: clamp(44px, 4.4vw, 74px);
 }

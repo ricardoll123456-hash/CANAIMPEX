@@ -6,7 +6,7 @@ Site Next.js bilingue. L’accueil anglais est accessible à `/`, sa version fra
 
 Utiliser Node.js 24, puis `npm ci` et `npm run dev`. Les textes des activités sont dans `lib/divisions.ts`, les libellés dans `lib/content.ts` et les composants publics dans `components/`. Le contenu de la nouvelle vitrine est versionné dans Git. Les guides de la version automobile sous `docs/` et les données de l’ancien studio concernent la version d’octobre.
 
-Le formulaire prépare un courriel à relire et à envoyer dans la messagerie du visiteur. Configurer `QUOTE_TO_EMAIL` avec une adresse de réception publique et `NEXT_PUBLIC_SITE_URL` avec l’origine canonique. Le visiteur peut copier son texte si sa messagerie limite la longueur des liens.
+Le formulaire prépare un courriel à `canaimpexgroup@gmail.com` pour les deux activités. Le visiteur peut le relire et le copier avant de l’envoyer avec sa messagerie. `QUOTE_TO_EMAIL` sert à l’API d’envoi côté serveur. `NEXT_PUBLIC_SITE_URL` définit l’origine canonique.
 
 ## Livraison
 

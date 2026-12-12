@@ -41,13 +41,15 @@ test('French digital inquiry can be reviewed and corrected without delivery', as
   await page.locator('[name=email]').fill('test@example.org');
   await page.locator('[name=message]').fill('Automatiser le suivi de nos factures.');
   await page.getByRole('button', { name: 'Relire ma demande' }).click();
-  const draft = await page.locator('a[href^="mailto:"]').getAttribute('href');
+  const mailApp = page.getByRole('link', { name: 'Ouvrir ma messagerie' });
+  const draft = await mailApp.getAttribute('href');
+  expect(new URL(draft!).pathname).toBe('canaimpexgroup@gmail.com');
   expect(new URL(draft!).searchParams.get('body')).toContain('Automatiser le suivi');
   await page.getByRole('button', { name: 'Modifier ma demande' }).click();
   await expect(page.locator('[name=name]')).toHaveValue('Test Client');
   await page.locator('[name=message]').fill('a'.repeat(1900));
   await page.getByRole('button', { name: 'Relire ma demande' }).click();
-  await expect(page.locator('a[href^="mailto:"]')).not.toHaveAttribute('href', /body=/);
+  await expect(mailApp).not.toHaveAttribute('href', /body=/);
   await expect(page.getByText(/Votre message est long/)).toBeVisible();
   await page.getByRole('button', { name: 'Copier le texte' }).click();
   await expect(page.getByText('Texte copié')).toBeVisible();
@@ -61,9 +63,19 @@ test('automobile selection survives a change of language', async ({ page }) => {
   await page.goto('/');
   await page.locator('main a[href="/automobile"]').click();
   await page.locator('a[href*="vehicle=suv"]').click();
+  await expect(page.getByRole('link', {name: 'canaimpexgroup@gmail.com'})).toHaveAttribute(
+    'href', 'mailto:canaimpexgroup@gmail.com',
+  );
   await page.getByRole('link', { name: 'Lire en français' }).click();
   await expect(page.getByRole('radio', { name: 'Automobile' })).toBeChecked();
   await expect(page.getByText(/Précisez vos attentes pour VUS/)).toBeVisible();
+  await page.locator('[name=name]').fill('Test Client');
+  await page.locator('[name=email]').fill('test@example.org');
+  await page.locator('[name=message]').fill('Je recherche un VUS.');
+  await page.getByRole('button', { name: 'Relire ma demande' }).click();
+  await expect(page.getByRole('link', { name: 'Ouvrir ma messagerie' })).toHaveAttribute(
+    'href', /^mailto:canaimpexgroup@gmail\.com\?subject=/,
+  );
 });
 
 test('mobile menu opens and navigates without horizontal overflow', async ({ page }) => {

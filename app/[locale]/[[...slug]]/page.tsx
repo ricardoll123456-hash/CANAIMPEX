@@ -89,7 +89,7 @@ export default async function Page({ params, searchParams }: Props) {
     );
   }
   const division = query.division === 'digital' ? 'digital' : 'automobile';
-  const recipient = process.env.QUOTE_TO_EMAIL || 'ricardo.ll@protonmail.ch';
+  const recipient = 'canaimpexgroup@gmail.com';
   return (
     <main id="main" className="inner">
       <div className="wrap contact">
@@ -97,6 +97,7 @@ export default async function Page({ params, searchParams }: Props) {
           <span className="label">{t.contact}</span>
           <h1>{t.project}</h1>
           <p>{t.draft}</p>
+          <a className="contact-email" href={'mailto:' + recipient}>{recipient}</a>
         </div>
         <ProjectForm
           key={division + (vehicle?.slug || '')}
@@ -105,9 +106,6 @@ export default async function Page({ params, searchParams }: Props) {
           recipient={recipient}
           vehicle={vehicle?.name[locale]}
         />
-        <noscript>
-          <a href={'mailto:' + recipient}>{t.contact}</a>
-        </noscript>
       </div>
     </main>
   );
