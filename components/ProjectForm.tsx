@@ -23,7 +23,7 @@ const copy = {
       vehicle: (v: string) => `Précisez vos attentes pour ${v} : année, état, quantité et pays de destination.`,
       digital: 'Décrivez le processus à automatiser, le tableau de bord ou la formation souhaitée, et vos délais.',
     },
-    note: 'Ce formulaire prépare un courriel. L’envoi se fait depuis votre messagerie : rien n’est transmis par ce site.',
+    note: 'Vous pourrez modifier votre message avant l’envoi.',
     prepare: 'Relire ma demande',
     reviewTitle: 'Relisez votre demande',
     reviewNote: 'Votre demande n’est pas encore envoyée. Ouvrez votre messagerie pour la vérifier et l’envoyer.',
@@ -52,7 +52,7 @@ const copy = {
       vehicle: (v: string) => `Tell us what you expect for ${v}: year, condition, quantity and destination country.`,
       digital: 'Describe the process to automate, the dashboard or the training you need, and your timeline.',
     },
-    note: 'This form prepares an email. You send it from your own mail app: nothing is transmitted by this site.',
+    note: 'You can edit your message before sending it.',
     prepare: 'Review my request',
     reviewTitle: 'Review your request',
     reviewNote: 'Your request has not been sent yet. Open your mail app to check and send it.',
@@ -155,7 +155,7 @@ export function ProjectForm({locale, division, recipient, vehicle}: Props) {
   }
 
   return (
-    <form className={styles.panel} onSubmit={submit} aria-labelledby={`${id}-title`}>
+    <form method="post" className={styles.panel} onSubmit={submit} aria-labelledby={`${id}-title`}>
       <h2 className={styles.title} id={`${id}-title`}>{t.title}</h2>
       <p className={styles.note}>{t.note}</p>
       <fieldset className={styles.topics}>

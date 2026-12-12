@@ -1,52 +1,29 @@
-# Cana Impex — vehicle sourcing and exports
+# Cana Impex Group inc.
 
-An original English/French automotive website built with Next.js App Router, strict TypeScript, React Three Fiber, GSAP and Sanity. English lives at `/`; French at `/fr`. The previous website's source and assets were not inspected or reused.
+Site Next.js bilingue. L’accueil anglais est accessible à `/`, sa version française à `/fr`. Les deux langues proposent les pages `/automobile`, `/digital`, `/contact`, `/privacy` et `/terms`. Les anciennes URL de devis et de catégorie redirigent vers une demande automobile.
 
-The first release uses **email-draft inquiries** because no owned sending domain is available. Visitors prepare, review and send an email themselves to `ricardo.ll@protonmail.ch`. Preparing a draft is never reported as a delivered lead. A Resend/Upstash direct-delivery implementation is included and tested, but is not activated in production.
+## Développement
 
-## Run locally
+Utiliser Node.js 24, puis `npm ci` et `npm run dev`. Les textes des activités sont dans `lib/divisions.ts`, les libellés dans `lib/content.ts` et les composants publics dans `components/`. Le contenu de la nouvelle vitrine est versionné dans Git. Les guides de la version automobile sous `docs/` et les données de l’ancien studio concernent la version d’octobre.
 
-Use Node.js 24 and npm (see `.nvmrc` and the committed lockfile):
+Le formulaire prépare un courriel à relire et à envoyer dans la messagerie du visiteur. Configurer `QUOTE_TO_EMAIL` avec une adresse de réception publique et `NEXT_PUBLIC_SITE_URL` avec l’origine canonique. Le visiteur peut copier son texte si sa messagerie limite la longueur des liens.
 
-```sh
-npm ci
-cp .env.example .env.local
-npm run dev
-```
+## Livraison
 
-The site works with local content without Sanity credentials. Set `INQUIRY_DELIVERY_MODE=email` for the current launch experience. Server delivery requires every mail and Redis variable listed in `.env.example`.
+Les stories partent de leur épopée et y reviennent. Vérifier `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` et `npm run test:e2e` avant la PR de l’épopée vers `develop`. Vercel prépare un aperçu de branche. Les promotions passent ensuite par `test` puis `main`.
+
+La configuration BMAD 7.2.1 réside dans `_bmad/` et le plan dans [le dossier de l’épopée](_bmad-output/plan-e1-groupe.md). Pour installer les compétences Codex dans un nouveau checkout, utiliser les commandes suivantes, puis vérifier avec `bmad status` dans Codex.
 
 ```sh
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run start -- --port 3010
-INQUIRY_DELIVERY_MODE=email npm run test:e2e
+npx skills add 'bmad-code-org/BMAD-METHOD/skills/core-tools#v7.2.1' --skill '*' -a codex
+npx skills add 'bmad-code-org/BMAD-METHOD/skills/method#v7.2.1' --skill '*' -a codex
 ```
 
-Install Chromium with `npx playwright install chromium` in CI. Locally the test configuration uses installed Chrome; change the channel if needed. Server-delivery browser tests require a server built with `INQUIRY_DELIVERY_MODE=server` and the default test invocation. Those success responses are explicitly mocked; they do not establish mailbox receipt.
+## Photographies
 
-## Content editing
+Photographies d’illustration sous [licence Unsplash](https://unsplash.com/license).
 
-Open `/studio` and sign in with the existing Sanity/Vercel account. Home headlines, category descriptions, editorial pages, guides and approved public documents are connected to the frontend. Local fallbacks live in `lib/data.json` and `lib/pages.json`.
-
-```sh
-npm run cms:seed
-```
-
-Seeding uses `createIfNotExists` and preserves existing documents. A write token is needed only for this setup command; it is never sent to the browser. Publish both translations using the same `translationKey`, and keep review dates current. The Presentation tool enables authenticated draft preview. Published content revalidates through the signed `/api/revalidate` webhook, with a one-hour fallback refresh.
-
-No actual vehicle stock is represented by the illustrations. The inventory schema is prepared for later verified listings; no public live inventory module or fabricated stock is included.
-
-## Delivery and maintenance
-
-- [Deployment, environment and rollback](docs/DEPLOYMENT.md)
-- [Brand guidelines](docs/BRAND.md)
-- [Asset provenance and rights](docs/ASSETS.md)
-- [Content verification and CMS editing](docs/CONTENT.md)
-- [QA evidence and limitations](docs/QA.md)
-- [Selected skills and pinned revisions](docs/SKILLS.md)
-- [Security notes](docs/SECURITY.md)
-
-GitHub Actions runs lint, types, unit tests, a production build and browser journeys using Node.js 24. Keep secrets in Vercel/local ignored environment files; keep confidential operational evidence outside this public repository and Sanity public assets.
+- [Montréal, Samuel Charron](https://unsplash.com/photos/AbhdkaNGnRM)
+- [Automobile, George Barros](https://unsplash.com/photos/3ZdKPcSQRIs)
+- [Tableau de bord, Carlos Muza](https://unsplash.com/photos/hpjSkU2UYSU)
+- [Travail en équipe, Annie Spratt](https://unsplash.com/photos/QckxruozjRg)
