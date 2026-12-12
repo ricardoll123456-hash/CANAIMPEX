@@ -3,14 +3,14 @@ title: 'E1 · Le site bilingue de Cana Impex Group inc.'
 type: feature
 ticket: ''
 created: '2026-12-12'
-status: in-progress
+status: built
 baseline_revision: 'f612372abe3be29d1722c5f59f1db317111b97b1'
 route: oneshot
 route_source: pinned
 risk: medium
 review: quick
 review_source: pinned
-lenses_ran: []
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: []
 ---
@@ -45,9 +45,21 @@ Créer `components/ProjectForm.tsx` et ses styles. Lorsque la personne change de
 
 Reconstruire l’interface dans `app/[locale]`, `components` et `styles`. Lorsque la personne change de langue, le parcours est conservé. Sur mobile, les deux activités restent accessibles au clavier et au toucher. Réunir les branches dans l’épopée et préparer la PR vers develop.
 
+Les deux branches de story ont rejoint l’épopée. La vitrine utilise Next.js 16.4.6, des photographies d’illustration et des textes locaux. Les anciens liens de véhicules et de devis ouvrent une demande adaptée. Le changement de langue transfère temporairement le brouillon dans l’onglet courant.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+La revue rapide a donné lieu à sept corrections.
+
+- Moyen · Le changement de langue reprenait le sujet de l’URL. Le brouillon et le sujet passent désormais à l’autre langue lors du clic.
+- Moyen · Le clavier sautait le menu déployé. Le premier lien reçoit le focus et Échap ramène au bouton.
+- Moyen · Les liens génériques du parcours numérique ouvraient une demande automobile. Ils précisent maintenant la division numérique.
+- Moyen · Le formulaire acceptait des espaces seuls. La validation vérifie aussi les champs après retrait des espaces.
+- Élevé · Une soumission avant le chargement de React pouvait déclencher un envoi HTTP. Le formulaire interactif apparaît uniquement côté client.
+- Moyen · L’ancienne adresse de confirmation menait à une erreur. Elle permet de consulter une référence au format reconnu.
+- Moyen · La couverture de la copie et du mode brouillon était incomplète. Les tests vérifient le texte copié, les requêtes d’envoi et le refus des deux API en mode courriel.
 
 ## Verification
 

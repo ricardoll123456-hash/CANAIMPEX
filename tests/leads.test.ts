@@ -232,6 +232,15 @@ describe('public lead endpoint safeguards', () => {
     body: JSON.stringify(body),
   });
 
+  it('declines server delivery when the site prepares email drafts', async () => {
+    vi.stubEnv('INQUIRY_DELIVERY_MODE', 'email');
+    for (const kind of ['quote', 'contact'] as const) {
+      const response = await handleLead(request(kind === 'quote' ? validQuote : validContact), kind);
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual({ok: false, code: 'email_required'});
+    }
+  });
+
   it('fails closed when delivery services are not configured', async () => {
     vi.stubEnv('RESEND_API_KEY', '');
     const response = await handleLead(request(validQuote), 'quote');

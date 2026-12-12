@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug = [] } = await params;
   const path = slug.join('/');
   const t = copy[locale];
+  if (path === 'request-received') return { robots: { index: false, follow: false } };
   if (!t || !routePaths.includes(path)) return {};
   const division = path === 'automobile' || path === 'digital' ? divisions[locale][path] : null;
   const title =
@@ -51,6 +52,23 @@ export default async function Page({ params, searchParams }: Props) {
   if (path === 'automobile' || path === 'digital') return <Services locale={locale} kind={path} />;
   if (path === 'privacy' || path === 'terms')
     return <Legal locale={locale} privacy={path === 'privacy'} />;
+  if (path === 'request-received') {
+    const { reference } = await searchParams;
+    const valid = typeof reference === 'string' && /^CI-[A-F0-9]{8,12}$/.test(reference);
+    return (
+      <main id="main" className="inner">
+        <div className="wrap reading">
+          <h1>{locale === 'fr' ? 'Suivi de la demande' : 'Request status'}</h1>
+          {valid && (
+            <p>
+              {locale === 'fr' ? 'Votre référence' : 'Your reference'} · {reference}
+            </p>
+          )}
+          <a href={href(locale)}>{t.home}</a>
+        </div>
+      </main>
+    );
+  }
   if (path === 'about') permanentRedirect(href(locale, '/#group'));
   if (
     ['services', 'vehicles', 'insights', 'how-it-works'].includes(path) ||

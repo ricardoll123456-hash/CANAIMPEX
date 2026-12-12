@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Globe2, Menu, X } from 'lucide-react';
 import { copy, href, type Locale } from '@/lib/content';
 
@@ -25,8 +25,30 @@ export function Logo({ locale }: { locale: Locale }) {
   );
 }
 
+export function ContactLink({
+  locale,
+  className,
+  arrow,
+}: {
+  locale: Locale;
+  className?: string;
+  arrow?: boolean;
+}) {
+  const digital = usePathname().endsWith('/digital');
+  return (
+    <Link className={className} href={href(locale, digital ? '/contact?division=digital' : '/contact')}>
+      {copy[locale].contact}
+      {arrow && <ArrowUpRight size={18} />}
+    </Link>
+  );
+}
+
 export function Header({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (open) menu.current?.querySelector('a')?.focus();
+  }, [open]);
   const path = usePathname().replace(/^\/(fr|en)(?=\/|$)/, '') || '/';
   const t = copy[locale];
   const language = locale === 'fr' ? 'en' : 'fr';
@@ -39,6 +61,9 @@ export function Header({ locale }: { locale: Locale }) {
   return (
     <header
       className={open ? 'open' : ''}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           setOpen(false);
@@ -53,15 +78,17 @@ export function Header({ locale }: { locale: Locale }) {
         }}
       >
         <Logo locale={locale} />
-        <nav id="nav" aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+        <nav
+          ref={menu}
+          id="nav"
+          aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'}
+        >
           {links.map(([url, title]) => (
             <Link href={href(locale, url)} key={url} aria-current={path === url ? 'page' : undefined}>
               {title}
             </Link>
           ))}
-          <Link className="mobile-contact" href={href(locale, '/contact')}>
-            {t.contact}
-          </Link>
+          <ContactLink locale={locale} className="mobile-contact" />
         </nav>
         <div className="actions">
           <a
@@ -70,16 +97,16 @@ export function Header({ locale }: { locale: Locale }) {
             href={href(language, path)}
             aria-label={language === 'en' ? 'Read in English' : 'Lire en français'}
             onClick={(event) => {
+              if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
+                window.dispatchEvent(new Event('cana-language-change'));
+              }
               event.currentTarget.href = href(language, path) + location.search + location.hash;
             }}
           >
             <Globe2 size={17} />
             {language.toUpperCase()}
           </a>
-          <Link className="pill light" href={href(locale, '/contact')}>
-            {t.contact}
-            <ArrowUpRight size={18} />
-          </Link>
+          <ContactLink locale={locale} className="pill light" arrow />
           <button
             className="toggle"
             aria-expanded={open}

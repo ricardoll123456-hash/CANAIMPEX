@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import '@fontsource-variable/manrope';
 import '@/styles/global.css';
-import { Header, Logo } from '@/components/Header';
+import { ContactLink, Header, Logo } from '@/components/Header';
 import { copy, href, siteUrl } from '@/lib/content';
 
 export const metadata: Metadata = {
@@ -47,7 +47,7 @@ export default async function Layout({
             <span>© {new Date().getFullYear()} Cana Impex Group inc.</span>
             <Link href={href(locale, '/privacy')}>{t.privacy}</Link>
             <Link href={href(locale, '/terms')}>{t.terms}</Link>
-            <Link href={href(locale, '/contact')}>{t.contact}</Link>
+            <ContactLink locale={locale} />
           </div>
         </footer>
       </body>
