@@ -1,15 +1,123 @@
 'use client';
+
 import Link from 'next/link';
-import {usePathname} from 'next/navigation';
-import {useRef} from 'react';
-import {ArrowUpRight, Menu, X} from 'lucide-react';
-import {Brand} from './Brand';
-import {href, ui, type Locale} from '@/lib/content';
-export function Header({locale}: {locale: Locale}) {
- const t=ui(locale); const path=usePathname(); const dialog=useRef<HTMLDialogElement>(null);
- const current=path.replace(/^\/(en|fr)(?=\/|$)/,'') || '/';
- const other=href(locale==='en'?'fr':'en', current);
- const links=[['vehicles',t.products],['services',t.capabilities],['how-it-works',t.compliance],['about',t.about],['insights',t.insights]];
- const switcher=<a className="language" href={other} hrefLang={locale==='en'?'fr':'en'} aria-label={locale==='en'?'Lire en français':'Read in English'} onClick={e=>{e.currentTarget.href=other+window.location.search;}}>{locale==='en'?'FR':'EN'} <span aria-hidden="true">↗</span></a>;
- return <header className="site-header"><div className="header-inner"><Link href={href(locale)} aria-label={locale==='fr'?'Cana Impex — accueil':'Cana Impex — home'}><Brand/></Link><nav className="desktop-nav" aria-label={locale==='fr'?'Navigation principale':'Main navigation'}>{links.map(([p,label])=><Link key={p} href={href(locale,'/'+p)} aria-current={current.startsWith('/'+p)?'page':undefined}>{label}</Link>)}</nav><div className="header-actions">{switcher}<Link className="button button-small header-quote" href={href(locale,'/quote')}>{t.quote}<ArrowUpRight size={15}/></Link><button className="menu-trigger" aria-label={t.menu} onClick={()=>dialog.current?.showModal()}><Menu/></button></div></div><dialog ref={dialog} className="mobile-menu" aria-label={locale==='fr'?'Navigation principale':'Main navigation'}><div className="mobile-top"><Brand/><button aria-label={t.close} onClick={()=>dialog.current?.close()}><X/></button></div><nav>{links.map(([p,label])=><Link key={p} href={href(locale,'/'+p)} onClick={()=>dialog.current?.close()}>{label}<ArrowUpRight/></Link>)}<Link href={href(locale,'/contact')} onClick={()=>dialog.current?.close()}>{t.contact}<ArrowUpRight/></Link><Link className="button" href={href(locale,'/quote')} onClick={()=>dialog.current?.close()}>{t.quote}<ArrowUpRight/></Link></nav></dialog></header>;
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Globe2, Menu, X } from 'lucide-react';
+import { copy, href, type Locale } from '@/lib/content';
+
+export function Logo({ locale }: { locale: Locale }) {
+  return (
+    <Link
+      className="logo"
+      href={href(locale)}
+      aria-label={'Cana Impex Group inc. — ' + copy[locale].home}
+    >
+      <span className="symbol" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+      <span>
+        Cana Impex<small>Group inc.</small>
+      </span>
+    </Link>
+  );
+}
+
+export function ContactLink({
+  locale,
+  className,
+  arrow,
+}: {
+  locale: Locale;
+  className?: string;
+  arrow?: boolean;
+}) {
+  const digital = usePathname().endsWith('/digital');
+  return (
+    <Link className={className} href={href(locale, digital ? '/contact?division=digital' : '/contact')}>
+      {copy[locale].contact}
+      {arrow && <ArrowUpRight size={18} />}
+    </Link>
+  );
+}
+
+export function Header({ locale }: { locale: Locale }) {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (open) menu.current?.querySelector('a')?.focus();
+  }, [open]);
+  const path = usePathname().replace(/^\/(fr|en)(?=\/|$)/, '') || '/';
+  const t = copy[locale];
+  const language = locale === 'fr' ? 'en' : 'fr';
+  const links = [
+    ['/', t.home],
+    ['/automobile', t.auto],
+    ['/digital', t.digital],
+    ['/#group', t.group],
+  ];
+  return (
+    <header
+      className={open ? 'open' : ''}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setOpen(false);
+          event.currentTarget.querySelector('button')?.focus();
+        }
+      }}
+    >
+      <div
+        className="wrap bar"
+        onClick={(event) => {
+          if ((event.target as Element).closest('a')) setOpen(false);
+        }}
+      >
+        <Logo locale={locale} />
+        <nav
+          ref={menu}
+          id="nav"
+          aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'}
+        >
+          {links.map(([url, title]) => (
+            <Link href={href(locale, url)} key={url} aria-current={path === url ? 'page' : undefined}>
+              {title}
+            </Link>
+          ))}
+          <ContactLink locale={locale} className="mobile-contact" />
+        </nav>
+        <div className="actions">
+          <a
+            className="lang"
+            hrefLang={language}
+            href={href(language, path)}
+            aria-label={language === 'en' ? 'Read in English' : 'Lire en français'}
+            onClick={(event) => {
+              if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
+                window.dispatchEvent(new Event('cana-language-change'));
+              }
+              event.currentTarget.href = href(language, path) + location.search + location.hash;
+            }}
+          >
+            <Globe2 size={17} />
+            {language.toUpperCase()}
+          </a>
+          <ContactLink locale={locale} className="pill light" arrow />
+          <button
+            className="toggle"
+            aria-expanded={open}
+            aria-controls="nav"
+            aria-label={open ? t.close : t.menu}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
 }

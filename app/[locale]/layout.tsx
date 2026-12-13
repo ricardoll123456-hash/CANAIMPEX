@@ -1,12 +1,56 @@
-import type {Metadata} from 'next';
-import {notFound} from 'next/navigation';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import '@fontsource-variable/manrope';
-import '@fontsource/ibm-plex-mono/400.css';
 import '@/styles/global.css';
-import {Header} from '@/components/Header';
-import {Footer} from '@/components/Footer';
-import {CookieConsent} from '@/components/CookieConsent';
-import {siteUrl,ui,type Locale} from '@/lib/content';
-export const metadata:Metadata={metadataBase:new URL(siteUrl),title:{default:'Cana Impex — Vehicle sourcing & exports',template:'%s | Cana Impex'},description:'Vehicle sourcing, export preparation and shipping coordination. Find your next car with Cana Impex.',icons:{icon:'/brand/favicon.svg',apple:'/brand/apple-touch-icon.png'}};
-export function generateStaticParams(){return [{locale:'en'},{locale:'fr'}];}
-export default async function Layout({children,params}:{children:React.ReactNode;params:Promise<{locale:string}>}) {const {locale:l}=await params;if(l!=='en'&&l!=='fr')notFound();const locale=l as Locale;return <html lang={locale}><body><a className="skip-link" href="#main">{ui(locale).skip}</a><Header locale={locale}/><noscript><nav className="noscript-nav" aria-label="Navigation"><a href={locale==='fr'?'/fr/vehicles':'/vehicles'}>{ui(locale).products}</a><a href={locale==='fr'?'/fr/services':'/services'}>{ui(locale).capabilities}</a><a href={locale==='fr'?'/fr/quote':'/quote'}>{ui(locale).quote}</a></nav><style>{'.cookie-panel{display:none}'}</style></noscript>{children}<Footer locale={locale}/><CookieConsent locale={locale}/></body></html>;}
+import { ContactLink, Header, Logo } from '@/components/Header';
+import { copy, href, siteUrl } from '@/lib/content';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: 'Cana Impex Group inc.', template: '%s | Cana Impex Group inc.' },
+  icons: { icon: '/brand/group.png' },
+};
+
+export function generateStaticParams() {
+  return [{ locale: 'en' }, { locale: 'fr' }];
+}
+
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (locale !== 'fr' && locale !== 'en') notFound();
+  const t = copy[locale];
+  return (
+    <html lang={locale}>
+      <body>
+        <a className="skip" href="#main">
+          {t.skip}
+        </a>
+        <Header locale={locale} />
+        <noscript>
+          <style>
+            {
+              'main form,.toggle{display:none} @media(max-width:900px){.bar{flex-wrap:wrap;height:auto;padding:16px 0}header{position:relative;background:var(--night)}nav{display:flex;flex-wrap:wrap;width:100%}.mobile-contact{display:block}.inner{background:var(--paper);padding:0}}'
+            }
+          </style>
+        </noscript>
+        {children}
+        <footer>
+          <div className="wrap foot">
+            <Logo locale={locale} />
+            <span>© {new Date().getFullYear()} Cana Impex Group inc.</span>
+            <Link href={href(locale, '/privacy')}>{t.privacy}</Link>
+            <Link href={href(locale, '/terms')}>{t.terms}</Link>
+            <ContactLink locale={locale} />
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

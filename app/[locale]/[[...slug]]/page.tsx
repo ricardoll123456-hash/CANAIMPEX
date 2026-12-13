@@ -1,11 +1,112 @@
-import type {Metadata} from 'next';
-import {notFound} from 'next/navigation';
-import Link from 'next/link';
-import {Home,Vehicles,VehiclePage,Insights,Editorial,pageContent} from '@/components/Pages';
-import {getCmsPage,getCmsVehicles} from '@/lib/cms';
-import {href,routePaths,siteUrl,type Locale} from '@/lib/content';
-type Props={params:Promise<{locale:string;slug?:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
-export function generateStaticParams(){return routePaths.map(p=>({slug:p?p.split('/'):[]}));}
-export async function generateMetadata({params}:Props):Promise<Metadata>{const {locale:l,slug=[]}=await params;const locale=l as Locale,path=slug.join('/');const cmsVehicles=await getCmsVehicles(locale);const v=cmsVehicles.find(v=>'vehicles/'+v.slug===path);const p=await getCmsPage(path,locale)||pageContent[path]?.[locale];const title=v?v.name[locale]:p?.title||({vehicles:locale==='fr'?'Véhicules':'Vehicles',insights:locale==='fr'?'Guides export':'Export guides',quote:locale==='fr'?'Demander un devis':'Request a quote',contact:'Contact'} as Record<string,string>)[path]||(locale==='fr'?'Votre prochain véhicule. Au-delà des frontières.':'Your next car. Beyond borders.');const description=v?v.description[locale]:p?.seoDescription||p?.lead||(locale==='fr'?'Sourcing automobile, préparation et coordination des exportations. Précisez votre véhicule, votre budget et votre destination.':'Vehicle sourcing, export preparation and shipping coordination. Tell us your vehicle, budget and destination.');const canonical=href(locale,path?'/'+path:'/');const preview=process.env.VERCEL_ENV==='preview';return {title,description,alternates:{canonical,languages:{en:href('en',path?'/'+path:'/'),fr:href('fr',path?'/'+path:'/'),'x-default':href('en',path?'/'+path:'/')}},openGraph:{title,description,url:canonical,siteName:'Cana Impex',type:path.startsWith('insights/')?'article':'website',locale:locale==='fr'?'fr_FR':'en_CA',images:[{url:'/brand/social-default.jpg',width:1200,height:630}]},twitter:{card:'summary_large_image',title,description,images:['/brand/social-default.jpg']},robots:preview||path==='request-received'?{index:false,follow:false}:undefined};}
-export default async function Page({params,searchParams}:Props){const {locale:l,slug=[]}=await params;if(l!=='en'&&l!=='fr')notFound();const locale=l as Locale,path=slug.join('/');if(path==='request-received'){const query=await searchParams;const ref=typeof query.reference==='string'&&/^CI-[A-F0-9]{8,12}$/.test(query.reference)?query.reference:'';return <main className="container section" id="main"><h1>{locale==='fr'?'Demande reçue.':'Request received.'}</h1><p>{locale==='fr'?'Votre demande a été acceptée pour transmission.':'Your request has been accepted for delivery.'}</p>{ref&&<p className="mono">{ref}</p>}<Link href={href(locale)} className="button">{locale==='fr'?'Accueil':'Home'} ↗</Link></main>;}
-if(!routePaths.includes(path))notFound();let content;if(!path)content=<Home locale={locale}/>;else if(path==='vehicles')content=<Vehicles locale={locale}/>;else if(path.startsWith('vehicles/')){const choices=await getCmsVehicles(locale);const vehicle=choices.find(v=>v.slug===slug[1]);if(!vehicle)notFound();content=<VehiclePage locale={locale} vehicle={vehicle}/>;}else if(path==='insights')content=<Insights locale={locale}/>;else if(path==='quote'||path==='contact'){const {FormPage}=await import('@/components/FormPage');const query=await searchParams;content=<FormPage locale={locale} kind={path} selected={typeof query.vehicle==='string'?query.vehicle:undefined}/>;}else{const p=await getCmsPage(path,locale)||pageContent[path]?.[locale];if(!p)notFound();content=<Editorial content={p} locale={locale} path={path}/>;}const jsonLd=path===''?{'@context':'https://schema.org','@type':'Organization',name:'Cana Impex',url:siteUrl,logo:siteUrl+'/brand/logo-primary.svg'}:{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:locale==='fr'?'Accueil':'Home',item:siteUrl+href(locale)},{'@type':'ListItem',position:2,name:path.split('/').at(-1),item:siteUrl+href(locale,'/'+path)}]};return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd).replace(/</g,'\\u003c')}}/>{content}</>;}
+import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { Home, Services, Legal } from '@/components/Pages';
+import { ProjectForm } from '@/components/ProjectForm';
+import { copy, href, routePaths, vehicles, type Locale } from '@/lib/content';
+import { divisions } from '@/lib/divisions';
+
+type Props = {
+  params: Promise<{ locale: Locale; slug?: string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export function generateStaticParams() {
+  return routePaths.map((path) => ({ slug: path ? [path] : [] }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug = [] } = await params;
+  const path = slug.join('/');
+  const t = copy[locale];
+  if (path === 'request-received') return { robots: { index: false, follow: false } };
+  if (!t || !routePaths.includes(path)) return {};
+  const division = path === 'automobile' || path === 'digital' ? divisions[locale][path] : null;
+  const title =
+    division?.title ||
+    ({ contact: t.contact, privacy: t.privacy, terms: t.terms } as Record<string, string>)[path];
+  const description = division?.intro || (path === 'contact' ? t.draft : t.lead);
+  const url = '/' + path;
+  return {
+    title: title || { absolute: 'Cana Impex Group inc.' },
+    description,
+    alternates: {
+      canonical: href(locale, url),
+      languages: { en: url, fr: href('fr', url), 'x-default': url },
+    },
+    openGraph: {
+      title: title || 'Cana Impex Group inc.',
+      description,
+      url: href(locale, url),
+      images: ['/images/' + (division ? path : 'montreal') + '.webp'],
+    },
+    robots: process.env.VERCEL_ENV === 'preview' ? { index: false, follow: false } : undefined,
+  };
+}
+
+export default async function Page({ params, searchParams }: Props) {
+  const { locale, slug = [] } = await params;
+  const path = slug.join('/');
+  const t = copy[locale];
+  if (!t) notFound();
+  if (!path) return <Home locale={locale} />;
+  if (path === 'automobile' || path === 'digital') return <Services locale={locale} kind={path} />;
+  if (path === 'privacy' || path === 'terms')
+    return <Legal locale={locale} privacy={path === 'privacy'} />;
+  if (path === 'request-received') {
+    const { reference } = await searchParams;
+    const valid = typeof reference === 'string' && /^CI-[A-F0-9]{8,12}$/.test(reference);
+    return (
+      <main id="main" className="inner">
+        <div className="wrap reading">
+          <h1>{locale === 'fr' ? 'Suivi de la demande' : 'Request status'}</h1>
+          {valid && (
+            <p>
+              {locale === 'fr' ? 'Votre référence' : 'Your reference'} · {reference}
+            </p>
+          )}
+          <a href={href(locale)}>{t.home}</a>
+        </div>
+      </main>
+    );
+  }
+  if (path === 'about') permanentRedirect(href(locale, '/#group'));
+  if (
+    ['services', 'vehicles', 'insights', 'how-it-works'].includes(path) ||
+    /^(services|insights)\/(vehicle-sourcing|export-shipping|vehicle-request|vehicle-inspection|export-preparation)$/.test(
+      path,
+    )
+  ) {
+    permanentRedirect(href(locale, '/automobile'));
+  }
+  const category = vehicles.find((item) => path === 'vehicles/' + item.slug);
+  if (category) permanentRedirect(href(locale, '/contact?division=automobile&vehicle=' + category.slug));
+  if (path !== 'contact' && path !== 'quote') notFound();
+  const query = await searchParams;
+  const vehicle = vehicles.find((item) => item.slug === query.vehicle);
+  if (path === 'quote') {
+    permanentRedirect(
+      href(locale, '/contact?division=automobile') + (vehicle ? '&vehicle=' + vehicle.slug : ''),
+    );
+  }
+  const division = query.division === 'digital' ? 'digital' : 'automobile';
+  const recipient = 'canaimpexgroup@gmail.com';
+  return (
+    <main id="main" className="inner">
+      <div className="wrap contact">
+        <div>
+          <span className="label">{t.contact}</span>
+          <h1>{t.project}</h1>
+          <p>{t.draft}</p>
+          <a className="contact-email" href={'mailto:' + recipient}>{recipient}</a>
+        </div>
+        <ProjectForm
+          key={division + (vehicle?.slug || '')}
+          locale={locale}
+          division={division}
+          recipient={recipient}
+          vehicle={vehicle?.name[locale]}
+        />
+      </div>
+    </main>
+  );
+}

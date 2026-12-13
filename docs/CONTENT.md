@@ -2,9 +2,9 @@
 
 The user's automotive correction supersedes the commodity assumptions in the research report and earlier plan. This release is exclusively about **vehicle sourcing and car exports**. No old website source or media was consulted. Old filenames were used only for redirects.
 
-Confirmed inputs: the Cana Impex brand, automotive export business, English/French scope, repository and Vercel destination, and temporary receiving mailbox `ricardo.ll@protonmail.ch`.
+The group confirmed `canaimpexgroup@gmail.com` as its public contact address for both divisions.
 
-Not confirmed and therefore omitted: legal registered company name, public phone/WhatsApp, address, company registration numbers, years of experience, source countries, export markets, facilities, partners, certificates, fleet capacity, actual inventory, prices, delivery guarantees and client testimonials. The recipient is used for requested inquiries; it is not automatically advertised as the company's permanent public contact identity.
+Not confirmed and therefore omitted: legal registered company name, public phone/WhatsApp, address, company registration numbers, years of experience, source countries, export markets, facilities, partners, certificates, fleet capacity, actual inventory, prices, delivery guarantees and client testimonials.
 
 ## Public routes
 
