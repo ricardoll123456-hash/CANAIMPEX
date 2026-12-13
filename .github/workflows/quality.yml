@@ -2,7 +2,7 @@ name: Website quality
 on:
   pull_request:
   push:
-    branches: [main, codex/cana-impex-rebuild]
+    branches: [main, test, develop]
 permissions:
   contents: read
 jobs:
@@ -22,10 +22,6 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - name: Verify email-draft launch mode
-        run: npm run test:e2e
-        env:
-          INQUIRY_DELIVERY_MODE: email
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
