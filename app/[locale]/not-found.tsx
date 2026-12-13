@@ -1,2 +1,13 @@
 import Link from 'next/link';
-export default function NotFound(){return <main id="main" className="container missing"><span className="eyebrow">404</span><h1>A different route.<br/>Une autre route.</h1><p>The page could not be found. / Cette page est introuvable.</p><Link className="button" href="/">Home / Accueil ↗</Link></main>;}
+
+export default function NotFound() {
+  return (
+    <main id="main" className="inner">
+      <div className="wrap">
+        <h1>404</h1>
+        <p>Page introuvable / Page not found</p>
+        <Link href="/fr">Accueil</Link> · <Link href="/">Home</Link>
+      </div>
+    </main>
+  );
+}
