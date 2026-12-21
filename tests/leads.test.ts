@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {handleLead, processLead, type LeadDependencies, type Store} from '../lib/leads';
+import {handleLead, processLead, quoteRecipient, type LeadDependencies, type Store} from '../lib/leads';
 import {contactSchema} from '../lib/validation';
 
 const ip = '203.0.113.42';
@@ -289,5 +289,15 @@ describe('public lead endpoint safeguards', () => {
     expect(response.status).toBe(400);
     expect(result).toMatchObject({ok: false, code: 'validation'});
     expect(result.fieldErrors).toHaveProperty('message');
+  });
+});
+
+describe('quote recipient', () => {
+  it('uses QUOTE_TO_EMAIL when it is set', () => {
+    expect(quoteRecipient({QUOTE_TO_EMAIL: ' sales@example.com '})).toBe('sales@example.com');
+  });
+  it('falls back to the public contact address', () => {
+    expect(quoteRecipient({})).toBe('info@canaimpex.com');
+    expect(quoteRecipient({QUOTE_TO_EMAIL: '  '})).toBe('info@canaimpex.com');
   });
 });
