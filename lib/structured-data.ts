@@ -5,7 +5,7 @@ export function structuredData(locale: Locale) {
   const t = copy[locale];
   const address = {
     '@type': 'PostalAddress',
-    addressLocality: 'Montréal',
+    addressLocality: 'Gatineau',
     addressRegion: 'QC',
     addressCountry: 'CA',
   };
@@ -30,8 +30,8 @@ export function structuredData(locale: Locale) {
     address,
     parentOrganization: { '@id': siteUrl + '/#organization' },
     areaServed: [
+      { '@type': 'AdministrativeArea', name: 'Région de la capitale nationale (Gatineau-Ottawa)' },
       { '@type': 'AdministrativeArea', name: 'Québec' },
-      { '@type': 'Country', name: 'Canada' },
     ],
     availableLanguage: ['fr-CA', 'en-CA'],
     hasOfferCatalog: {

@@ -234,7 +234,7 @@ export const copy = {
     mainNav: 'Navigation principale',
     footerNav: 'Liens du pied de page',
     switchLabel: 'Read in English',
-    location: 'Montréal, Canada',
+    location: 'Gatineau · Région de la capitale nationale',
     slogan: 'La techno des grands,',
     sloganAccent: 'à la taille des PME.',
     support: 'Un seul interlocuteur. Zéro jargon.',
@@ -290,7 +290,7 @@ export const copy = {
     aboutTitle: 'La technologie des grandes entreprises,',
     aboutAccent: 'pour les PME.',
     aboutLead:
-      'Cana Impex Group inc. est une entreprise de Montréal. Nous donnons aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
+      'Cana Impex Group inc. est une entreprise de Gatineau, dans la Région de la capitale nationale. Nous donnons aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
     missionLabel: 'Notre mission',
     mission:
       'Donner aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
@@ -337,7 +337,7 @@ export const copy = {
     mainNav: 'Main navigation',
     footerNav: 'Footer links',
     switchLabel: 'Lire en français',
-    location: 'Montréal, Canada',
+    location: 'Gatineau · National Capital Region',
     slogan: 'Big-company tech,',
     sloganAccent: 'sized for small business.',
     support: 'One point of contact. Zero jargon.',
@@ -393,7 +393,7 @@ export const copy = {
     aboutTitle: 'Big-company technology,',
     aboutAccent: 'for small business.',
     aboutLead:
-      'Cana Impex Group Inc. is a Montréal company. We give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',
+      'Cana Impex Group Inc. is a Gatineau company in the National Capital Region. We give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',
     missionLabel: 'Our mission',
     mission:
       'To give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',

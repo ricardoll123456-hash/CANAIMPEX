@@ -28,7 +28,7 @@ Refaire le site avec l’identité de marque v1 : « La techno des grands, à la
 - Aucun texte, image, page, menu, métadonnée ni entrée du plan du site ne parle d’automobile. Les anciennes adresses automobiles redirigent (308) vers l’accueil de leur langue.
 - Logo piste C en SVG dans l’en-tête et le pied de page, favicon et icônes d’application ; Manrope et Instrument Serif ; palette, boutons pilule ↗, cartes à 16 px, grille de 8 px, contenu de 1160 px au plus ; mode sombre ; contrastes WCAG AA (axe sans violation sérieuse en clair et en sombre).
 - Accueil conforme à la maquette : hero et slogan, 6 services, méthode en 3 étapes, bloc « Prix clair », appel à l’action. Aucun témoignage inventé : l’emplacement reste vide.
-- Pages Services (un bloc par service), À propos, Nous joindre (canaimpexgroup@gmail.com, Montréal, Canada, aucun numéro), Conditions et Confidentialité (Loi 25), marquées comme modèles à faire valider, sans aucun prix.
+- Pages Services (un bloc par service), À propos, Nous joindre (canaimpexgroup@gmail.com, Gatineau · Région de la capitale nationale, aucun numéro), Conditions et Confidentialité (Loi 25), marquées comme modèles à faire valider, sans aucun prix.
 - Français à `/`, anglais à `/en` ; anciennes adresses anglaises vers `/en/...`, `/fr/...` vers `/...` (308) ; `hreflang` fr-CA, en-CA et x-default (français).
 - Titres, descriptions, Open Graph avec le slogan, sitemap, robots et manifeste à jour.
 - Aucune mention de client, de tiers exclus ni de prix de forfait.
@@ -47,7 +47,7 @@ Générer le logo piste C, le mark, les favicons, les icônes d’application et
 
 ### E2.2 · Accueil
 
-Contenu bilingue et page d’accueil : hero sur Montréal en soirée sous voile marine, slogan, six services, méthode, prix clair, appel à l’action, emplacement de témoignage non affiché.
+Contenu bilingue et page d’accueil : hero sur la colline du Parlement vue de Gatineau sous voile marine, slogan, six services, méthode, prix clair, appel à l’action, emplacement de témoignage non affiché.
 
 ### E2.3 · Services et À propos
 
@@ -68,5 +68,6 @@ Supprimer pages, données, images, studio Sanity, API de devis, scène 3D et dé
 ## Plan Change Log
 
 - 2026-12-21 · Langue par défaut : le français à `/` et l’anglais à `/en`, choisi par le propriétaire.
+- 2026-12-21 · Localisation corrigée par le propriétaire : Gatineau, Région de la capitale nationale (voir `plan-e3-gatineau.md`).
 
 ## Review Triage Log

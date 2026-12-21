@@ -154,7 +154,7 @@ export const privacy: Record<Locale, LegalPage> = {
         heading: 'Responsable de la protection des renseignements personnels',
         paragraphs: [
           'Le responsable de la protection des renseignements personnels veille au respect de cette politique. À défaut d’une autre désignation, cette fonction est exercée par la personne ayant la plus haute autorité au sein de Cana Impex Group inc.',
-          `Pour le joindre : ${email}, en indiquant « Protection des renseignements personnels » dans l’objet. Adresse postale : Montréal (Québec), Canada, communiquée sur demande.`,
+          `Pour le joindre : ${email}, en indiquant « Protection des renseignements personnels » dans l’objet. Adresse postale : Gatineau (Québec), Canada, communiquée sur demande.`,
         ],
       },
       {
@@ -241,7 +241,7 @@ export const privacy: Record<Locale, LegalPage> = {
         heading: 'Person in charge of the protection of personal information',
         paragraphs: [
           'The person in charge of the protection of personal information oversees compliance with this policy. Unless another person is designated, this role is held by the person with the highest authority at Cana Impex Group Inc.',
-          `To reach them: ${email}, with “Protection of personal information” in the subject line. Mailing address: Montréal, Québec, Canada, provided on request.`,
+          `To reach them: ${email}, with “Protection of personal information” in the subject line. Mailing address: Gatineau, Québec, Canada, provided on request.`,
         ],
       },
       {
