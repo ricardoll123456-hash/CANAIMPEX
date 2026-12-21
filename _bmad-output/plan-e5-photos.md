@@ -19,7 +19,7 @@ context: ['plan-e3-gatineau.md', 'demande du propriétaire du 2026-12-21']
 
 ## Intent
 
-Le propriétaire veut plus de belles photos sur le site, dans le style de l’ancienne photo d’accueil (grande roue de Montréal : photo réelle, lumineuse, plein cadre). Thèmes : Gatineau, Ottawa et la région de la capitale nationale, puis la technologie et le travail. Aucune photo de Montréal, aucun véhicule. Seulement des images libres d’usage commercial sans attribution obligatoire.
+Le propriétaire veut plus de belles photos sur le site, dans le style de l’ancienne photo d’accueil (la grande roue au crépuscule, retirée en E3 : photo réelle, lumineuse, plein cadre). Thèmes : Gatineau, Ottawa et la région de la capitale nationale, puis la technologie et le travail. Aucune photo d’une autre ville présentée comme la région, aucun véhicule. Seulement des images libres d’usage commercial sans attribution obligatoire.
 
 </frozen-after-approval>
 

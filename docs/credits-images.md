@@ -33,4 +33,4 @@ Chaque fichier de `public/images` figure ci-dessous avec sa source, son auteur e
 ## Retirées
 
 - `public/images/gatineau-ottawa.webp` (« Ottawa skyline 2018 », Dennis G. Jarvis, CC BY-SA 2.0) : retirée le 2026-12-21. La licence CC BY-SA exige un crédit et le partage à l’identique ; le bandeau d’accueil utilise maintenant une photo sous licence Unsplash du même point de vue.
-- Photo de Montréal (Unsplash) et anciennes images automobiles : retirées le 2026-12-21 (voir `docs/ASSETS.md`).
+- Première photo d’accueil (Unsplash, hors de la région) et anciennes images automobiles : retirées le 2026-12-21 (voir `docs/ASSETS.md`).
