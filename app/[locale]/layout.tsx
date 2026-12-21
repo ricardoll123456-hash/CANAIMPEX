@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import '@fontsource-variable/manrope';
-import '@fontsource/instrument-serif/400-italic.css';
+import { preload } from 'react-dom';
+import '@/styles/fonts.css';
 import '@/styles/global.css';
 import { Header, Logo } from '@/components/Header';
 import { ConsentBanner, ManageConsent } from '@/components/Consent';
@@ -51,6 +51,9 @@ export default async function Layout({
   const { locale } = await params;
   if (locale !== 'fr' && locale !== 'en') notFound();
   const t = copy[locale as Locale];
+  for (const font of ['manrope-latin-wght-normal', 'instrument-serif-latin-400-italic']) {
+    preload('/fonts/' + font + '.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  }
   return (
     <html lang={locale === 'fr' ? 'fr-CA' : 'en-CA'}>
       <body>

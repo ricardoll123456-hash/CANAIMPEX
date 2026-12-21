@@ -18,6 +18,8 @@
   gap: 18px;
 }
 
+.placeholder { min-height: 772px; }
+
 .panel *, .panel *::before, .panel *::after { box-sizing: border-box; }
 
 .title {

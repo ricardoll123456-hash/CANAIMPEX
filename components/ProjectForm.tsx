@@ -73,7 +73,8 @@ export function ProjectForm(props: Props) {
     () => true,
     () => false,
   );
-  return ready ? <DraftForm {...props} /> : null;
+  // Until then, an empty panel of the form's height keeps the layout from shifting.
+  return ready ? <DraftForm {...props} /> : <div className={`${styles.panel} ${styles.placeholder}`} aria-hidden="true" />;
 }
 
 function readDraft(locale: Locale) {

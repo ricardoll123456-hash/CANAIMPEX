@@ -17,7 +17,6 @@
     "brand:export": "node scripts/export-brand.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.1",
     "@upstash/ratelimit": "^2.2.0",
     "@upstash/redis": "^1.39.0",
