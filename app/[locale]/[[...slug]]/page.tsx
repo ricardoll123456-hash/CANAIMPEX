@@ -22,7 +22,7 @@ type Props = {
 
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const locale: Locale = params.locale === 'en' ? 'en' : 'fr';
-  return publicPages.map((page) => {
+  return [...publicPages, 'received' as const].map((page) => {
     const slug = routes[page][locale];
     return { slug: slug ? [slug] : [] };
   });

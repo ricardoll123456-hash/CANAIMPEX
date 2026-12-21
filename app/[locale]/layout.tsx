@@ -7,10 +7,13 @@ import '@/styles/global.css';
 import { Header, Logo } from '@/components/Header';
 import { copy, href, siteUrl, type Locale } from '@/lib/content';
 
-export const metadata: Metadata = {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const name = copy[(await params).locale === 'en' ? 'en' : 'fr'].name;
+  return { ...metadata, title: { default: name, template: '%s | ' + name }, applicationName: name };
+}
+
+const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Cana Impex Group inc.', template: '%s | Cana Impex Group inc.' },
-  applicationName: 'Cana Impex Group inc.',
   icons: {
     icon: [
       { url: '/brand/favicon.svg', type: 'image/svg+xml' },

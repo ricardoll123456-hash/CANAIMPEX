@@ -196,7 +196,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
         'RFID inventory and item tracking',
         'Staff training and support after installation',
       ],
-      benefit: 'The price on the shelf matches the price at the till.',
+      benefit: 'The price on the shelf matches the price at checkout.',
     },
     marketing: {
       title: 'Automated marketing',

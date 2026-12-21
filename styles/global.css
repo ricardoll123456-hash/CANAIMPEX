@@ -19,6 +19,7 @@
   --surface: var(--cig-brume);
   --card: #ffffff;
   --line: var(--cig-trait);
+  --line-strong: #8a90a6;
   --text: var(--cig-ardoise);
   --heading: var(--cig-encre);
   --link: var(--cig-bleu);
@@ -35,6 +36,7 @@
     --surface: #0c1f3d;
     --card: #0e2344;
     --line: #233a60;
+    --line-strong: #6b7d9e;
     --text: #bcc6d9;
     --heading: #ffffff;
     --link: var(--cig-ciel);
@@ -295,7 +297,7 @@ img {
   background: #dde7ff;
 }
 .pill.ghost {
-  border-color: var(--line);
+  border-color: var(--line-strong);
   color: var(--heading);
 }
 .pill.ghost:hover {
