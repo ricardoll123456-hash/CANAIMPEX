@@ -25,7 +25,7 @@ for (const [locale, paths] of Object.entries(pages)) {
         expect(new URL(alternate!).pathname, lang).toBe(expected);
       }
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og-(fr|en)\.jpg$/);
-      await expect(page.locator('header nav a')).toHaveCount(5);
+      await expect(page.locator('header nav a')).toHaveCount(process.env.NEXT_PUBLIC_PORTAL_URL ? 6 : 5);
       await expect(page.locator('header img[src="/brand/logo-reverse.svg"]')).toBeVisible();
       for (const scheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: scheme });

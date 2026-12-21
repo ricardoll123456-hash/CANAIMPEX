@@ -6,6 +6,8 @@ export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://canaimpex.v
   '',
 );
 export const email = 'canaimpexgroup@gmail.com';
+/** Client portal address; the link stays hidden while NEXT_PUBLIC_PORTAL_URL is empty. */
+export const portalUrl = (process.env.NEXT_PUBLIC_PORTAL_URL || '').trim();
 
 /** Pages and their address in each language. French lives at the root, English under /en. */
 export const routes = {
@@ -223,6 +225,7 @@ export const copy = {
     pricing: 'Prix clair',
     about: 'À propos',
     contact: 'Nous joindre',
+    portal: 'Espace client',
     privacy: 'Confidentialité',
     terms: 'Conditions',
     menu: 'Menu',
@@ -325,6 +328,7 @@ export const copy = {
     pricing: 'Clear pricing',
     about: 'About',
     contact: 'Contact us',
+    portal: 'Client portal',
     privacy: 'Privacy',
     terms: 'Terms',
     menu: 'Menu',

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Globe, Menu, X } from 'lucide-react';
-import { copy, href, pageFromSlug, type Locale, type PageKey } from '@/lib/content';
+import { copy, href, pageFromSlug, portalUrl, type Locale, type PageKey } from '@/lib/content';
 
 /** Track C logo, reversed for the marine header and footer. */
 export function Logo({ locale }: { locale: Locale }) {
@@ -36,7 +36,6 @@ export function Header({ locale }: { locale: Locale }) {
     [href(locale, 'home', 'methode'), t.method, null],
     [href(locale, 'home', 'prix'), t.pricing, null],
     [href(locale, 'about'), t.about, 'about'],
-    [href(locale, 'contact'), t.contact, 'contact'],
   ];
   return (
     <header
@@ -64,6 +63,14 @@ export function Header({ locale }: { locale: Locale }) {
               {title}
             </Link>
           ))}
+          {portalUrl && (
+            <a className="portal" href={portalUrl}>
+              {t.portal}
+            </a>
+          )}
+          <Link className="nav-cta" href={href(locale, 'contact')} aria-current={page === 'contact' ? 'page' : undefined}>
+            {t.contact}
+          </Link>
         </nav>
         <div className="actions">
           <a
