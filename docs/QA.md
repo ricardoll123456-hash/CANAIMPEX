@@ -12,4 +12,8 @@ Les tests de bout en bout vérifient, pour les 12 pages publiques : la langue (`
 
 Lighthouse 12 (compilation de production locale, 12 pages, mobile puis bureau) : performance 97 à 98 sur mobile et 100 sur bureau, accessibilité, bonnes pratiques et SEO à 100, CLS à 0. Un test vérifie aussi que la bannière de témoins ne charge aucun outil facultatif avant un choix.
 
+Photos (2026-12-21) : `npm test` vérifie que chaque fichier de `public/images` figure dans `docs/credits-images.md` avec une source, un auteur et une licence permise, que chaque photo de `lib/images.ts` existe à la taille déclarée (1920 px au plus) et a un texte alternatif français et anglais. Les tests de bout en bout chargent l’accueil, les services, À propos et Nous joindre en français et en anglais, au bureau (1440 px) et sur mobile (390 px) : chaque image se décode (aucune image cassée ni réponse 4xx/5xx), aucune erreur JavaScript ni console, une seule image préchargée par page (le bandeau) et toutes les autres en chargement différé.
+
+Lighthouse 12.8, compilation de production locale, `develop` puis cette branche (accueil, services, À propos, Nous joindre, accueil anglais) : performance 96 à 99 sur mobile et 100 sur bureau, accessibilité, bonnes pratiques et SEO à 100, CLS à 0. LCP mobile simulé de 2,2 à 2,8 s (avant : 2,5 à 3,2 s), LCP bureau de 0,58 à 0,62 s (avant : 0,54 à 0,56 s).
+
 Limites : les tests axe ne remplacent pas un essai avec lecteur d’écran ni sur iPhone physique. Les mesures de terrain (LCP, INP, CLS) exigent du trafic réel.

@@ -48,6 +48,8 @@ export type ServiceId = (typeof serviceIds)[number];
 
 type Service = {
   title: string;
+  /** Longer heading shown under the title on the Services page. */
+  subtitle?: string;
   summary: string;
   intro: string;
   includes: string[];
@@ -70,17 +72,18 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
       benefit: 'Vous avez un seul interlocuteur qui connaît votre configuration.',
     },
     ia: {
-      title: 'IA branchée sur Odoo (MCP)',
+      title: 'IA branchée sur Odoo',
+      subtitle: 'Des indicateurs pertinents et précis pour le contexte de votre propre IA (systèmes RAG et MCP)',
       summary: 'Un assistant d’IA qui consulte vos données Odoo, avec les droits que vous décidez.',
       intro:
-        'Le MCP (Model Context Protocol) est un standard ouvert qui permet à un assistant d’IA de lire et d’utiliser les données d’un logiciel. Nous le branchons sur votre Odoo pour que votre équipe pose ses questions en français, sans exporter de fichiers.',
+        'Posez une question en français, comme à un collègue : « Combien de commandes en retard cette semaine ? », « Quels clients n’ont pas payé ? ». Avec le RAG, l’IA cherche dans vos documents et vos données pour répondre avec le bon contexte. Avec le MCP, elle lit vos données Odoo en direct, avec les droits que vous décidez. Aucun fichier à exporter, aucun rapport à bâtir.',
       includes: [
-        'Choix des cas d’usage utiles : ventes, inventaire, suivi des clients',
-        'Branchement sécurisé de l’assistant à Odoo, avec des accès limités par rôle',
-        'Journal des actions pour savoir ce que l’assistant a consulté',
-        'Essais avec votre équipe avant le déploiement',
+        'On choisit avec vous les questions qui vous font gagner du temps : ventes, inventaire, suivi des clients',
+        'Un accès sécurisé, limité selon le rôle de chaque employé',
+        'Un historique de tout ce que l’assistant a consulté',
+        'Un essai avec votre équipe avant le déploiement',
       ],
-      benefit: 'Vos employés obtiennent une réponse en quelques secondes plutôt qu’en fouillant des rapports.',
+      benefit: 'Des réponses en quelques secondes, plutôt qu’une heure dans les rapports.',
     },
     formation: {
       title: 'Formation en IA',
@@ -150,17 +153,18 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
       benefit: 'You have one point of contact who knows your setup.',
     },
     ia: {
-      title: 'AI connected to Odoo (MCP)',
+      title: 'AI connected to Odoo',
+      subtitle: 'Relevant and precise metrics for your own AI context (RAG and MCP systems)',
       summary: 'An AI assistant that reads your Odoo data, with the permissions you decide.',
       intro:
-        'MCP (Model Context Protocol) is an open standard that lets an AI assistant read and use data from a software system. We connect it to your Odoo so your team can ask questions in plain language, without exporting files.',
+        'Ask a question in plain English, the way you would ask a colleague: “How many orders are late this week?” or “Which customers haven’t paid?” With RAG, the AI searches your documents and data to answer with the right context. With MCP, it reads your Odoo data live, with the permissions you decide. No files to export, no reports to build.',
       includes: [
-        'Selection of useful cases: sales, inventory, customer follow-up',
-        'Secure connection between the assistant and Odoo, with role-based access',
-        'An activity log showing what the assistant looked up',
-        'Trials with your team before rollout',
+        'We pick the questions that save you the most time: sales, inventory, customer follow-up',
+        'Secure access, limited by each employee’s role',
+        'A log of everything the assistant looked up',
+        'A trial with your team before rollout',
       ],
-      benefit: 'Your staff get an answer in seconds instead of digging through reports.',
+      benefit: 'Answers in seconds instead of an hour in reports.',
     },
     formation: {
       title: 'AI training',

@@ -51,6 +51,7 @@
 .site-header,
 .site-footer,
 .hero,
+.page-head.with-photo,
 .cta {
   --text: #c9d2e3;
   --heading: #ffffff;
@@ -317,18 +318,23 @@ img {
   isolation: isolate;
   overflow: hidden;
 }
-.hero-photo {
+.banner-photo {
   z-index: -2;
   object-fit: cover;
-  object-position: 50% 55%;
+  object-position: 50% 60%;
 }
-.hero::before {
-  /* Flat marine veil over the Gatineau-Ottawa photo: no gradient. */
+.hero::before,
+.page-head.with-photo::before {
+  /* Flat marine veil over the banner photo: no gradient. Light enough to show the photo, dark enough for white text. */
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgb(7 22 45 / 0.8);
+  background: rgb(7 22 45 / 0.62);
+}
+.hero .banner-photo {
+  /* Keep Parliament Hill in view on narrow screens. */
+  object-position: 70% 60%;
 }
 .hero-text {
   padding-block: clamp(80px, 11vw, 136px) clamp(72px, 9vw, 112px);
@@ -461,6 +467,13 @@ img {
   padding: 0;
   margin: 16px 0 32px;
 }
+.service-subtitle {
+  margin: -8px 0 16px;
+  color: var(--heading);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
 .checklist li {
   display: flex;
   gap: 12px;
@@ -497,11 +510,80 @@ img {
   font-size: 18px;
 }
 
+/* Photos */
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--cig-rayon-carte);
+  object-fit: cover;
+}
+.photo-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+}
+.photo-strip .photo {
+  aspect-ratio: 4 / 3;
+}
+.photo-band {
+  position: relative;
+  margin: 0;
+}
+.photo-band-image {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 42vw, 560px);
+  object-fit: cover;
+}
+.photo-band figcaption,
+.about-photo figcaption {
+  font-size: 14px;
+  font-weight: 600;
+}
+.photo-band figcaption {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  padding: 6px 14px;
+  border-radius: var(--cig-rayon-bouton);
+  background: rgb(7 22 45 / 0.85);
+  color: #ffffff;
+}
+.about-photo {
+  margin: 0;
+}
+.about-photo .photo {
+  aspect-ratio: 21 / 9;
+}
+.about-photo figcaption {
+  margin-top: 12px;
+  color: var(--text);
+}
+.service-photo {
+  grid-column: 1 / -1;
+  aspect-ratio: 21 / 8;
+}
+
 /* Inner pages */
 .page-head {
   padding-block: clamp(56px, 8vw, 96px);
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+}
+.page-head.with-photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(72px, 10vw, 128px);
+  background: var(--cig-marine);
+  border-bottom: 0;
+}
+.page-head.with-photo p {
+  color: #e3e9f4;
 }
 .page-head h1 {
   max-width: 18ch;
@@ -790,6 +872,9 @@ img {
   .price {
     gap: 32px;
   }
+  .service-photo {
+    aspect-ratio: 16 / 9;
+  }
 }
 
 @media (max-width: 640px) {
@@ -803,8 +888,12 @@ img {
     height: 38px;
   }
   .services-grid,
-  .about-grid {
+  .about-grid,
+  .photo-strip {
     grid-template-columns: 1fr;
+  }
+  .about-photo .photo {
+    aspect-ratio: 4 / 3;
   }
   .card {
     padding: 24px;
