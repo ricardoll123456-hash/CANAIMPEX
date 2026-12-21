@@ -70,6 +70,36 @@ test('no retired vehicle-export content or price appears on any page', async ({ 
   }
 });
 
+test('every page places the company in Gatineau, National Capital Region, and never in Montréal', async ({ page }) => {
+  const where = { fr: 'Gatineau · Région de la capitale nationale', en: 'Gatineau · National Capital Region' };
+  for (const [locale, paths] of Object.entries(pages) as ['fr' | 'en', string[]][]) {
+    for (const url of paths) {
+      await page.goto(url);
+      // Visible text, title, meta tags (description, Open Graph, Twitter) and JSON-LD.
+      const html = await page.content();
+      expect(html, url).not.toMatch(/montr[eé]al|montr&eacute;al/i);
+      await expect(page.locator('.site-footer .foot-line'), url).toContainText(where[locale]);
+      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      const service = data['@graph'].find((node: { '@type': string }) => node['@type'] === 'ProfessionalService');
+      expect(service.address).toMatchObject({ addressLocality: 'Gatineau', addressRegion: 'QC', addressCountry: 'CA' });
+      expect(service.areaServed.map((area: { name: string }) => area.name)).toEqual([
+        'Région de la capitale nationale (Gatineau-Ottawa)',
+        'Québec',
+      ]);
+    }
+  }
+  await page.goto('/');
+  await expect(page.locator('.hero-support')).toContainText(where.fr);
+  await expect(page.locator('.hero-photo')).toHaveAttribute('src', /gatineau-ottawa\.webp/);
+  await page.goto('/en');
+  await expect(page.locator('.hero-support')).toContainText(where.en);
+  await page.goto('/a-propos');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Gatineau/);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /Gatineau/);
+  await page.goto('/en/contact');
+  await expect(page.locator('.contact-details')).toContainText(where.en);
+});
+
 test('French inquiry can be reviewed and corrected without delivery', async ({ page }) => {
   await page.goto('/services');
   const posts: string[] = [];

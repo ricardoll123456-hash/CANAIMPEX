@@ -83,7 +83,7 @@ export function Home({ locale }: Language) {
       <section className="hero">
         <Image
           className="hero-photo"
-          src="/images/montreal.webp"
+          src="/images/gatineau-ottawa.webp"
           alt=""
           fill
           priority
