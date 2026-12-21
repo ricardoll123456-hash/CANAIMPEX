@@ -3,6 +3,7 @@ import {Redis} from '@upstash/redis';
 import {Ratelimit} from '@upstash/ratelimit';
 import {Resend} from 'resend';
 import {schemaFor,type LeadKind} from './validation';
+import {email} from './content';
 export type Store={get:(key:string)=>Promise<{status:string;reference:string}|null>;set:(key:string,value:unknown,options:{nx?:boolean;ex:number})=>Promise<unknown>;del:(key:string)=>Promise<unknown>};
 export type LeadDependencies={store:Store;limit:(id:string)=>Promise<boolean>;send:(message:{subject:string;text:string;replyTo:string},key:string)=>Promise<boolean>;salt:string};
 export async function processLead(kind:LeadKind,input:unknown,ip:string,deps:LeadDependencies){
@@ -27,7 +28,9 @@ export async function processLead(kind:LeadKind,input:unknown,ip:string,deps:Lea
  return {status:200,body:{ok:true,reference}};
  }catch{await deps.store.del(key).catch(()=>undefined);return {status:503,body:{ok:false,code:'unavailable'}};}
 }
-function dependencies():LeadDependencies|null{const {RESEND_API_KEY,QUOTE_FROM_EMAIL,QUOTE_TO_EMAIL,RATE_LIMIT_SALT}=process.env;const UPSTASH_REDIS_REST_URL=process.env.UPSTASH_REDIS_REST_URL||process.env.KV_REST_API_URL;const UPSTASH_REDIS_REST_TOKEN=process.env.UPSTASH_REDIS_REST_TOKEN||process.env.KV_REST_API_TOKEN;if(!RESEND_API_KEY||!QUOTE_FROM_EMAIL||!QUOTE_TO_EMAIL||!UPSTASH_REDIS_REST_URL||!UPSTASH_REDIS_REST_TOKEN||!RATE_LIMIT_SALT)return null;const redis=new Redis({url:UPSTASH_REDIS_REST_URL,token:UPSTASH_REDIS_REST_TOKEN});const limiter=new Ratelimit({redis,limiter:Ratelimit.slidingWindow(5,'10 m'),prefix:'cana:rate',analytics:false});const mail=new Resend(RESEND_API_KEY);return {store:redis as Store,salt:RATE_LIMIT_SALT,limit:async id=>(await limiter.limit(id)).success,send:async(m,key)=>{const result=await mail.emails.send({from:QUOTE_FROM_EMAIL,to:[QUOTE_TO_EMAIL],subject:m.subject,text:m.text,replyTo:m.replyTo},{idempotencyKey:key});return !!result.data?.id&&!result.error;}};}
+/** Inbox for server-side delivery: QUOTE_TO_EMAIL, or the public contact address when it is empty. */
+export function quoteRecipient(env:Record<string,string|undefined>=process.env){return env.QUOTE_TO_EMAIL?.trim()||email;}
+function dependencies():LeadDependencies|null{const {RESEND_API_KEY,QUOTE_FROM_EMAIL,RATE_LIMIT_SALT}=process.env;const QUOTE_TO_EMAIL=quoteRecipient();const UPSTASH_REDIS_REST_URL=process.env.UPSTASH_REDIS_REST_URL||process.env.KV_REST_API_URL;const UPSTASH_REDIS_REST_TOKEN=process.env.UPSTASH_REDIS_REST_TOKEN||process.env.KV_REST_API_TOKEN;if(!RESEND_API_KEY||!QUOTE_FROM_EMAIL||!UPSTASH_REDIS_REST_URL||!UPSTASH_REDIS_REST_TOKEN||!RATE_LIMIT_SALT)return null;const redis=new Redis({url:UPSTASH_REDIS_REST_URL,token:UPSTASH_REDIS_REST_TOKEN});const limiter=new Ratelimit({redis,limiter:Ratelimit.slidingWindow(5,'10 m'),prefix:'cana:rate',analytics:false});const mail=new Resend(RESEND_API_KEY);return {store:redis as Store,salt:RATE_LIMIT_SALT,limit:async id=>(await limiter.limit(id)).success,send:async(m,key)=>{const result=await mail.emails.send({from:QUOTE_FROM_EMAIL,to:[QUOTE_TO_EMAIL],subject:m.subject,text:m.text,replyTo:m.replyTo},{idempotencyKey:key});return !!result.data?.id&&!result.error;}};}
 export async function handleLead(request:Request,kind:LeadKind){
  const publicUrl=new URL(request.url);const host=request.headers.get('host');if(host&&/^[a-zA-Z0-9.:[\]-]+$/.test(host))publicUrl.host=host;if(request.headers.get('x-forwarded-proto')==='https')publicUrl.protocol='https:';
  const origin=request.headers.get('origin');if(origin&&origin!==publicUrl.origin)return Response.json({ok:false,code:'origin'},{status:403});
