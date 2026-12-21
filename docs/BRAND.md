@@ -34,7 +34,7 @@ Les variables `--cig-*` de `styles/global.css` reprennent ces valeurs. Les rôle
 
 ## Typographie et style
 
-Manrope (variable, 400 à 800) pour tout le texte ; Instrument Serif italique pour 1 à 5 mots d’un titre seulement. H1 `clamp(42px, 7vw, 84px)`, H2 `clamp(30px, 4.4vw, 46px)`, H3 22 px, texte 16 à 18 px, boutons pilule 15 px avec ↗. Cartes à 16 px d’arrondi et trait de 1 px, aucune ombre portée ni dégradé. Grille de 8 px, contenu de 1160 px au maximum. Icônes Lucide, trait de 1,75 px. Photo d’accueil : Montréal en soirée sous un voile marine uni.
+Manrope (variable, 400 à 800) pour tout le texte ; Instrument Serif italique pour 1 à 5 mots d’un titre seulement. H1 `clamp(42px, 7vw, 84px)`, H2 `clamp(30px, 4.4vw, 46px)`, H3 22 px, texte 16 à 18 px, boutons pilule 15 px avec ↗. Cartes à 16 px d’arrondi et trait de 1 px, aucune ombre portée ni dégradé. Grille de 8 px, contenu de 1160 px au maximum. Icônes Lucide, trait de 1,75 px. Photo d’accueil : la colline du Parlement et la rivière des Outaouais vues de Gatineau, sous un voile marine uni.
 
 ## Voix
 
