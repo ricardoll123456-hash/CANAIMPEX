@@ -167,9 +167,21 @@ export const privacy: Record<Locale, LegalPage> = {
         ],
       },
       {
-        heading: 'Témoins et stockage local',
+        heading: 'Témoins, stockage local et mesure d’audience',
         paragraphs: [
-          'Le site n’utilise aucun témoin publicitaire ni outil de mesure d’audience. Lorsque vous changez de langue pendant la rédaction d’une demande, votre brouillon est gardé dans votre navigateur pendant au plus une minute, puis effacé.',
+          'Au premier passage, une bannière vous demande votre choix. Rien de non essentiel ne se charge avant votre consentement explicite. Vous pouvez tout accepter, tout refuser ou choisir par catégorie.',
+        ],
+        items: [
+          'Essentiels, toujours actifs : votre choix de témoins, gardé dans votre navigateur (stockage local « cana-consent ») pendant 6 mois ; et, si vous changez de langue pendant la rédaction d’une demande, votre brouillon, gardé au plus une minute puis effacé. Finalité : faire fonctionner le site et respecter votre choix.',
+          'Mesure d’audience, seulement avec votre accord : Vercel Web Analytics et Vercel Speed Insights, qui ne déposent aucun témoin. Ils mesurent les pages consultées et la vitesse du site à partir de données regroupées, sans conserver votre adresse IP. Finalité : améliorer le contenu et la performance du site. Durée de conservation : celle prévue par le service de Vercel, à confirmer lors de la validation de ce modèle.',
+          'Google Analytics 4, en option et seulement avec votre accord à la mesure d’audience : s’il est activé, il dépose les témoins « _ga » et « _ga_* » pour au plus 13 mois et utilise le mode consentement de Google. Finalité : statistiques de visite.',
+          'Marketing : aucun outil de marketing n’est utilisé pour l’instant. S’il y en a un, il ne se chargera qu’avec votre accord.',
+        ],
+      },
+      {
+        heading: 'Retirer ou modifier votre consentement',
+        paragraphs: [
+          'Utilisez le lien « Gérer mes témoins » au bas de chaque page. Si vous retirez votre accord, les outils de mesure cessent de se charger et les témoins de Google Analytics sont supprimés. Votre choix est redemandé après 6 mois.',
         ],
       },
       {
@@ -187,7 +199,7 @@ export const privacy: Record<Locale, LegalPage> = {
       {
         heading: 'Communication à des tiers',
         paragraphs: [
-          'Nous communiquons des renseignements seulement aux fournisseurs dont nous avons besoin pour exercer nos activités (hébergement, messagerie, paiement), qui sont tenus de les protéger. Certains de ces fournisseurs peuvent conserver des renseignements à l’extérieur du Québec. Avant une telle communication, nous évaluons si les renseignements bénéficieront d’une protection adéquate.',
+          'Nous communiquons des renseignements seulement aux fournisseurs dont nous avons besoin pour exercer nos activités (hébergement, messagerie, paiement et, avec votre accord, mesure d’audience), qui sont tenus de les protéger. Certains de ces fournisseurs peuvent conserver des renseignements à l’extérieur du Québec. Avant une telle communication, nous évaluons si les renseignements bénéficieront d’une protection adéquate.',
         ],
       },
       {
@@ -242,9 +254,21 @@ export const privacy: Record<Locale, LegalPage> = {
         ],
       },
       {
-        heading: 'Cookies and local storage',
+        heading: 'Cookies, local storage and audience measurement',
         paragraphs: [
-          'The site uses no advertising cookies and no audience measurement tools. If you switch languages while writing a request, your draft is kept in your browser for at most one minute, then deleted.',
+          'On your first visit, a banner asks for your choice. Nothing non-essential loads before your explicit consent. You can accept all, reject all or choose by category.',
+        ],
+        items: [
+          'Essential, always active: your cookie choice, kept in your browser (local storage “cana-consent”) for 6 months; and, if you switch languages while writing a request, your draft, kept for at most one minute then deleted. Purpose: to run the site and respect your choice.',
+          'Audience measurement, only with your consent: Vercel Web Analytics and Vercel Speed Insights, which set no cookies. They measure the pages viewed and the speed of the site from aggregated data, without storing your IP address. Purpose: to improve the site’s content and performance. Retention: as provided by Vercel’s service, to be confirmed when this template is validated.',
+          'Google Analytics 4, optional and only with your consent to audience measurement: if enabled, it sets the “_ga” and “_ga_*” cookies for at most 13 months and uses Google’s Consent Mode. Purpose: visit statistics.',
+          'Marketing: no marketing tool is used for now. If one is added, it will only load with your consent.',
+        ],
+      },
+      {
+        heading: 'Withdrawing or changing your consent',
+        paragraphs: [
+          'Use the “Manage cookies” link at the bottom of every page. If you withdraw your consent, measurement tools stop loading and Google Analytics cookies are deleted. You are asked again after 6 months.',
         ],
       },
       {
@@ -262,7 +286,7 @@ export const privacy: Record<Locale, LegalPage> = {
       {
         heading: 'Sharing with third parties',
         paragraphs: [
-          'We only share information with the suppliers we need to run our business (hosting, email, payment), who are required to protect it. Some of these suppliers may store information outside Québec. Before any such transfer, we assess whether the information will be adequately protected.',
+          'We only share information with the suppliers we need to run our business (hosting, email, payment and, with your consent, audience measurement), who are required to protect it. Some of these suppliers may store information outside Québec. Before any such transfer, we assess whether the information will be adequately protected.',
         ],
       },
       {
