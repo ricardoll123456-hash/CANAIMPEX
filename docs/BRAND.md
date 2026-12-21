@@ -1,26 +1,41 @@
-# Origin Precision — automotive identity
+# Identité de marque — Cana Impex Group inc. (v1, 2026-12-21)
 
-The CI monogram combines an open circular C, vertical I and copper origin point. The wordmark is CANA IMPEX; the descriptor is VEHICLE EXPORTS. The identity is newly drawn for this automotive rebuild.
+Slogan : « La techno des grands, à la taille des PME. » / « Big-company tech, sized for small business. » Ligne d’appui : « Un seul interlocuteur. Zéro jargon. »
 
-| Token | Value | Use |
+## Logo (piste C)
+
+Trois barres obliques inclinées à 24° (la courte en couleur), « Cana Impex » en Manrope 800 et « GROUP INC. » espacé. Le mark seul (les trois barres sur carré marine arrondi) sert de favicon et d’icône d’application. Zone de protection : la hauteur du C. Taille minimale du logo complet : 120 px.
+
+Tous les fichiers de `public/brand` (et `public/favicon.ico`) sont générés par `npm run brand:export` à partir de la géométrie des barres et des polices de marque, vectorisées : aucune police système n’est nécessaire.
+
+| Fichier | Usage |
+| --- | --- |
+| `logo-reverse.svg` | En-tête et pied de page (fond marine) |
+| `logo-primary.svg`, `logo-420.png`, `logo-840.png` | Fonds clairs, documents |
+| `mark.svg`, `mark-reverse.svg` | Mark seul |
+| `favicon.svg`, `favicon-32.png`, `/favicon.ico` | Onglet du navigateur |
+| `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Icônes d’application (manifeste) |
+| `og-fr.jpg`, `og-en.jpg` | Partage Open Graph, avec le slogan |
+
+## Couleurs
+
+| Nom | HEX | Usage |
 | --- | --- | --- |
-| Ink / deep forest | `#0b1f1a` | Navigation, hero, primary type |
-| Green | `#0f6b4f` | Supporting green |
-| Ivory | `#f5f0e6` | Main backgrounds and reversed type |
-| Copper | `#c86b32` | Route and decorative accents |
-| Graphite | `#1e2b27` | Secondary dark surfaces |
-| Muted | `#526052` | Accessible secondary text on ivory |
+| Marine nuit | `#07162D` | Signature, en-tête, pied de page, fond du mode sombre |
+| Bleu fleuve | `#164DCE` | Boutons, liens, étiquettes |
+| Blanc | `#FFFFFF` | Fond principal |
+| Bleu ciel | `#6D9DFF` | Barre du logo, liens en mode sombre ; jamais de texte sur blanc |
+| Encre | `#0B1424` | Titres |
+| Ardoise | `#51566C` | Texte courant |
+| Brume | `#F4F6FA` | Fonds de section |
+| Trait | `#E0E3EC` | Bordures 1 px |
 
-Manrope Variable is the primary typeface; IBM Plex Mono 400 is used for labels, step numbers and technical details. Both are self-hosted via Fontsource under the SIL Open Font License; license copies accompany the project. Copper is mainly decorative; use the darker tested copper for small text.
+Les variables `--cig-*` de `styles/global.css` reprennent ces valeurs. Les rôles (`--bg`, `--text`, `--heading`, `--link`…) changent avec `prefers-color-scheme` pour le mode sombre. Contrastes vérifiés (WCAG AA) : ardoise sur blanc 7,0:1, bleu fleuve sur blanc 6,3:1, blanc sur bleu fleuve 6,3:1, bleu ciel sur marine 6,6:1. Les tests axe passent en clair et en sombre.
 
-## Exports
+## Typographie et style
 
-`public/brand` contains primary/reversed outlined SVG logos, the monogram, SVG favicon, 32/512 px favicon PNGs, a 180 px Apple touch icon, 420/840/1680 px PNG wordmarks and a 1200×630 social card. Rebuild them with `npm run brand:export`. Outlined wordmarks use the actual brand fonts and need no system font installation.
+Manrope (variable, 400 à 800) pour tout le texte ; Instrument Serif italique pour 1 à 5 mots d’un titre seulement. H1 `clamp(42px, 7vw, 84px)`, H2 `clamp(30px, 4.4vw, 46px)`, H3 22 px, texte 16 à 18 px, boutons pilule 15 px avec ↗. Cartes à 16 px d’arrondi et trait de 1 px, aucune ombre portée ni dégradé. Grille de 8 px, contenu de 1160 px au maximum. Icônes Lucide, trait de 1,75 px. Photo d’accueil : Montréal en soirée sous un voile marine uni.
 
-Keep at least the width of the monogram's copper point as clear space. Use the full logo at 210 px or wider; use the mark for small applications. Preserve proportions and colors. Reverse onto forest backgrounds. Avoid shadows, distortion, gradients inside the mark or placing it over busy vehicle details.
+## Voix
 
-## Automotive visual direction
-
-The homepage uses an original unbranded SUV concept image and a procedural live 3D car on a copper route. These are illustrative, with a visible caption; they are not a photographed company vehicle or current inventory. Category cards use newly drawn SVG silhouettes. Keep real listings separate from illustrative category artwork, and require authentic approved photos for company people, premises and stock.
-
-Motion is optional and reversible. The desktop visitor explicitly activates 3D; mobile, reduced-motion and failed-WebGL paths keep the optimized poster. Headings, navigation, services and inquiry actions remain ordinary HTML.
+Vouvoiement chaleureux, phrases courtes, le bénéfice avant la techno, des faits plutôt que des adjectifs. On promet seulement le vérifiable. Aucun témoignage inventé : l’emplacement prévu (`testimonial` dans `lib/content.ts`) reste vide tant qu’un vrai client n’a pas donné son accord écrit. Aucun prix de forfait n’est publié sur le site.
