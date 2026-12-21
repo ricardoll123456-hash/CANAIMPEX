@@ -5,7 +5,8 @@ export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://canaimpex.v
   /\/$/,
   '',
 );
-export const email = 'canaimpexgroup@gmail.com';
+/** Public contact address: Nous joindre, the form's recipient, legal pages and JSON-LD. */
+export const email = 'info@canaimpex.com';
 /** Client portal address; the link stays hidden while NEXT_PUBLIC_PORTAL_URL is empty. */
 export const portalUrl = (process.env.NEXT_PUBLIC_PORTAL_URL || '').trim();
 

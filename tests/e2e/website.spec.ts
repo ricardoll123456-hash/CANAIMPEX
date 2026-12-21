@@ -100,6 +100,43 @@ test('every page places the company in Gatineau, National Capital Region, and ne
   await expect(page.locator('.contact-details')).toContainText(where.en);
 });
 
+test('every page uses info@canaimpex.com and never the former Gmail address', async ({ page }) => {
+  for (const [locale, paths] of Object.entries(pages) as ['fr' | 'en', string[]][]) {
+    for (const url of paths) {
+      await page.goto(url);
+      expect(await page.content(), url).not.toMatch(/canaimpexgroup|gmail/i);
+      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      const emails = data['@graph']
+        .filter((n: { '@type': string }) => ['Organization', 'ProfessionalService'].includes(n['@type']))
+        .map((n: { email: string }) => n.email);
+      expect(emails, `${locale} ${url}`).toEqual(['info@canaimpex.com', 'info@canaimpex.com']);
+    }
+  }
+  for (const url of ['/confidentialite', '/en/privacy', '/conditions', '/en/terms']) {
+    await page.goto(url);
+    await expect(page.locator('main'), url).toContainText('info@canaimpex.com');
+  }
+});
+
+for (const [url, t] of [
+  ['/nous-joindre', { to: 'Destinataire', review: 'Relire ma demande', open: 'Ouvrir ma messagerie' }],
+  ['/en/contact', { to: 'To', review: 'Review my request', open: 'Open my mail app' }],
+] as const) {
+  test(`${url} shows info@canaimpex.com in the email card and as the form's recipient`, async ({ page }) => {
+    await page.goto(url);
+    await expect(page.locator('.contact-email')).toHaveText('info@canaimpex.com');
+    await expect(page.locator('.contact-email')).toHaveAttribute('href', 'mailto:info@canaimpex.com');
+    await page.locator('[name=name]').fill('Test Client');
+    await page.locator('[name=email]').fill('test@example.org');
+    await page.locator('[name=message]').fill('Test message.');
+    await page.getByRole('button', { name: t.review }).click();
+    await expect(page.locator(`dt:text-is("${t.to}") + dd`)).toHaveText('info@canaimpex.com');
+    const draft = new URL((await page.getByRole('link', { name: t.open }).getAttribute('href'))!);
+    expect(draft.protocol).toBe('mailto:');
+    expect(draft.pathname).toBe('info@canaimpex.com');
+  });
+}
+
 test('French inquiry can be reviewed and corrected without delivery', async ({ page }) => {
   await page.goto('/services');
   const posts: string[] = [];
@@ -116,7 +153,7 @@ test('French inquiry can be reviewed and corrected without delivery', async ({ p
   await page.getByRole('button', { name: 'Relire ma demande' }).click();
   const mailApp = page.getByRole('link', { name: 'Ouvrir ma messagerie' });
   const draft = new URL((await mailApp.getAttribute('href'))!);
-  expect(draft.pathname).toBe('canaimpexgroup@gmail.com');
+  expect(draft.pathname).toBe('info@canaimpex.com');
   expect(draft.searchParams.get('subject')).toContain('Automatisation en magasin');
   expect(draft.searchParams.get('body')).toContain('Brancher nos étiquettes');
   await page.getByRole('button', { name: 'Modifier ma demande' }).click();
@@ -133,9 +170,9 @@ test('French inquiry can be reviewed and corrected without delivery', async ({ p
 
 test('changing languages keeps the page, the chosen topic and the local draft', async ({ page }) => {
   await page.goto('/en/contact?service=cyber');
-  await expect(page.getByRole('link', { name: 'canaimpexgroup@gmail.com' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'info@canaimpex.com' })).toHaveAttribute(
     'href',
-    'mailto:canaimpexgroup@gmail.com',
+    'mailto:info@canaimpex.com',
   );
   await expect(page.getByLabel('Topic')).toHaveValue('cyber');
   await page.getByLabel('Topic').selectOption('formation');
