@@ -23,11 +23,45 @@ import {
   type Locale,
   type ServiceId,
 } from '@/lib/content';
+import { photos, servicePhotos, workPhotos, type Photo } from '@/lib/images';
 import type { LegalPage } from '@/lib/legal';
 import { ProjectForm } from '@/components/ProjectForm';
 
 type Language = { locale: Locale };
 const stroke = 1.75;
+/** Delivered quality for every photo: AVIF or WebP from next/image. */
+const quality = 70;
+
+/** Full-bleed background photo of a banner; only the page's main banner is preloaded. */
+function BannerPhoto({ photo, locale }: { photo: Photo; locale: Locale }) {
+  return (
+    <Image
+      className="banner-photo"
+      src={photo.src}
+      alt={photo.alt[locale]}
+      fill
+      preload
+      fetchPriority="high"
+      sizes="100vw"
+      quality={quality}
+    />
+  );
+}
+
+/** Photo inside the page, below the fold: lazy-loaded, sized to its column. */
+function SectionPhoto({ photo, locale, sizes, className = 'photo' }: { photo: Photo; locale: Locale; sizes: string; className?: string }) {
+  return (
+    <Image
+      className={className}
+      src={photo.src}
+      alt={photo.alt[locale]}
+      width={photo.width}
+      height={photo.height}
+      sizes={sizes}
+      quality={quality}
+    />
+  );
+}
 
 const icons: Record<ServiceId, LucideIcon> = {
   odoo: Blocks,
@@ -81,15 +115,7 @@ export function Home({ locale }: Language) {
   return (
     <main id="main">
       <section className="hero">
-        <Image
-          className="hero-photo"
-          src="/images/gatineau-ottawa.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          unoptimized
-        />
+        <BannerPhoto photo={photos.parliamentFromGatineau} locale={locale} />
         <div className="wrap hero-text">
           <h1>
             {t.slogan} <em>{t.sloganAccent}</em>
@@ -130,6 +156,13 @@ export function Home({ locale }: Language) {
                 </li>
               );
             })}
+          </ul>
+          <ul className="photo-strip">
+            {workPhotos.map((photo) => (
+              <li key={photo.src}>
+                <SectionPhoto photo={photo} locale={locale} sizes="(max-width: 640px) 100vw, 380px" />
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -186,8 +219,20 @@ export function Home({ locale }: Language) {
         </section>
       )}
 
+      <PhotoBand photo={photos.gatineauParkAutumn} locale={locale} />
+
       <CallToAction locale={locale} />
     </main>
+  );
+}
+
+/** Wide landscape between two sections, with a short caption. */
+function PhotoBand({ photo, locale }: { photo: Photo; locale: Locale }) {
+  return (
+    <figure className="photo-band">
+      <SectionPhoto photo={photo} locale={locale} sizes="100vw" className="photo-band-image" />
+      {photo.caption && <figcaption>{photo.caption[locale]}</figcaption>}
+    </figure>
   );
 }
 
@@ -204,9 +249,22 @@ export function CallToAction({ locale }: Language) {
   );
 }
 
-function PageHead({ title, accent, lead }: { title: string; accent?: string; lead: string }) {
+function PageHead({
+  title,
+  accent,
+  lead,
+  photo,
+  locale,
+}: {
+  title: string;
+  accent?: string;
+  lead: string;
+  photo?: Photo;
+  locale?: Locale;
+}) {
   return (
-    <section className="page-head">
+    <section className={photo ? 'page-head with-photo' : 'page-head'}>
+      {photo && locale && <BannerPhoto photo={photo} locale={locale} />}
       <div className="wrap">
         {accent ? <Heading level={1} text={title} accent={accent} /> : <h1>{title}</h1>}
         <p>{lead}</p>
@@ -219,13 +277,19 @@ export function ServicesPage({ locale }: Language) {
   const t = copy[locale];
   return (
     <main id="main">
-      <PageHead title={t.servicesPageTitle} lead={t.servicesPageLead} />
+      <PageHead title={t.servicesPageTitle} lead={t.servicesPageLead} photo={photos.servers} locale={locale} />
       <div className="wrap service-list">
         {serviceIds.map((id) => {
           const Icon = icons[id];
           const service = services[locale][id];
           return (
             <section className="card service-block" id={id} key={id} aria-labelledby={id + '-title'}>
+              <SectionPhoto
+                photo={servicePhotos[id]}
+                locale={locale}
+                sizes="(max-width: 640px) 100vw, (max-width: 1220px) 92vw, 1100px"
+                className="photo service-photo"
+              />
               <div>
                 <Icon size={32} strokeWidth={stroke} aria-hidden="true" className="card-icon" />
                 <h2 id={id + '-title'}>{service.title}</h2>
@@ -259,7 +323,7 @@ export function About({ locale }: Language) {
   const t = copy[locale];
   return (
     <main id="main">
-      <PageHead title={t.aboutTitle} accent={t.aboutAccent} lead={t.aboutLead} />
+      <PageHead title={t.aboutTitle} accent={t.aboutAccent} lead={t.aboutLead} photo={photos.museumOfHistory} locale={locale} />
       <section className="section">
         <div className="wrap about-grid">
           <div className="card">
@@ -274,6 +338,10 @@ export function About({ locale }: Language) {
             <span className="label">{t.forLabel}</span>
             <p>{t.forText}</p>
           </div>
+          <figure className="wide about-photo">
+            <SectionPhoto photo={photos.parliamentAndRiver} locale={locale} sizes="(max-width: 1220px) 92vw, 1160px" />
+            {photos.parliamentAndRiver.caption && <figcaption>{photos.parliamentAndRiver.caption[locale]}</figcaption>}
+          </figure>
         </div>
       </section>
       <section className="section tinted" aria-labelledby="values-title">
@@ -300,7 +368,7 @@ export function Contact({ locale, service }: Language & { service?: ServiceId })
   const t = copy[locale];
   return (
     <main id="main">
-      <PageHead title={t.contactTitle} accent={t.contactAccent} lead={t.contactLead} />
+      <PageHead title={t.contactTitle} accent={t.contactAccent} lead={t.contactLead} photo={photos.pinkLake} locale={locale} />
       <div className="wrap contact">
         <aside className="contact-details" aria-label={t.contact}>
           <div className="card">

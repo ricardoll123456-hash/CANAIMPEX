@@ -90,7 +90,7 @@ test('every page places the company in Gatineau, National Capital Region, and ne
   }
   await page.goto('/');
   await expect(page.locator('.hero-support')).toContainText(where.fr);
-  await expect(page.locator('.hero-photo')).toHaveAttribute('src', /gatineau-ottawa\.webp/);
+  await expect(page.locator('.hero .banner-photo')).toHaveAttribute('src', /parlement-vu-de-gatineau\.webp/);
   await page.goto('/en');
   await expect(page.locator('.hero-support')).toContainText(where.en);
   await page.goto('/a-propos');
@@ -261,3 +261,48 @@ test('consent banner loads nothing optional before a choice and can be reopened'
   await expect(banner).toBeVisible();
   await expect(banner.getByRole('checkbox', { name: /Mesure d’audience/ })).toBeVisible();
 });
+
+// Photos: every image loads (no broken image, no JS error) on the main pages, on desktop and mobile, in French and English.
+const photoPages = {
+  fr: ['/', '/services', '/a-propos', '/nous-joindre'],
+  en: ['/en', '/en/services', '/en/about', '/en/contact'],
+};
+for (const viewport of [
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'mobile', width: 390, height: 844 },
+]) {
+  for (const [locale, urls] of Object.entries(photoPages)) {
+    test(`photos load on the ${locale} main pages (${viewport.name}), with alt text and lazy loading below the fold`, async ({
+      page,
+    }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize(viewport);
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      page.on('response', (response) => {
+        if (response.request().resourceType() === 'image' && response.status() >= 400)
+          errors.push(response.status() + ' ' + response.url());
+      });
+      for (const url of urls) {
+        await page.goto(url);
+        const photos = page.locator('main img');
+        expect(await photos.count(), url).toBeGreaterThanOrEqual(1);
+        // Only the main banner is preloaded; every other photo waits until it nears the screen.
+        await expect(page.locator('main img[fetchpriority="high"]'), url).toHaveCount(1);
+        await expect(page.locator('main img:not([fetchpriority="high"]):not([loading="lazy"])'), url).toHaveCount(0);
+        for (const img of await photos.all()) {
+          await expect(img).toHaveAttribute('alt', /\S{3,}/);
+          await img.scrollIntoViewIfNeeded();
+          const src = await img.getAttribute('src');
+          await expect
+            .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { message: url + ' ' + src })
+            .toBe(true);
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+}
