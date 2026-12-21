@@ -19,4 +19,4 @@ Vérifier `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` et `n
 
 ## Photographie
 
-Accueil : la colline du Parlement et la rivière des Outaouais vues du Musée canadien de l’histoire, à Gatineau. [« Ottawa skyline 2018 », Dennis G. Jarvis](https://commons.wikimedia.org/wiki/File:Ottawa_skyline_2018.jpg) ([original sur Flickr](https://www.flickr.com/photos/archer10/29953655287)), sous [licence CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Recadrée à 1920 × 1098 px, légèrement adoucie et compressée en WebP ; cette version modifiée est diffusée sous la même licence. Détails dans [docs/ASSETS.md](docs/ASSETS.md).
+Les photos (bandeaux et sections de l’accueil, des services, d’À propos et de Nous joindre) sont dans `public/images` : la région de Gatineau-Ottawa dans `region/`, la technologie et le travail dans `tech/`. Textes alternatifs français et anglais : `lib/images.ts`. Chaque fichier est crédité dans [docs/credits-images.md](docs/credits-images.md) (source, auteur, licence) ; `npm test` échoue s’il en manque un. Seules les licences Unsplash, Pexels, CC0 ou domaine public sont permises.

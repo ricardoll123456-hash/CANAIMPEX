@@ -90,7 +90,7 @@ test('every page places the company in Gatineau, National Capital Region, and ne
   }
   await page.goto('/');
   await expect(page.locator('.hero-support')).toContainText(where.fr);
-  await expect(page.locator('.hero-photo')).toHaveAttribute('src', /gatineau-ottawa\.webp/);
+  await expect(page.locator('.hero .banner-photo')).toHaveAttribute('src', /parlement-vu-de-gatineau\.webp/);
   await page.goto('/en');
   await expect(page.locator('.hero-support')).toContainText(where.en);
   await page.goto('/a-propos');
@@ -260,4 +260,66 @@ test('consent banner loads nothing optional before a choice and can be reopened'
   await page.getByRole('button', { name: 'Gérer mes témoins' }).click();
   await expect(banner).toBeVisible();
   await expect(banner.getByRole('checkbox', { name: /Mesure d’audience/ })).toBeVisible();
+});
+
+// Photos: every image loads (no broken image, no JS error) on the main pages, on desktop and mobile, in French and English.
+const photoPages = {
+  fr: ['/', '/services', '/a-propos', '/nous-joindre'],
+  en: ['/en', '/en/services', '/en/about', '/en/contact'],
+};
+for (const viewport of [
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'mobile', width: 390, height: 844 },
+]) {
+  for (const [locale, urls] of Object.entries(photoPages)) {
+    test(`photos load on the ${locale} main pages (${viewport.name}), with alt text and lazy loading below the fold`, async ({
+      page,
+    }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize(viewport);
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      page.on('response', (response) => {
+        if (response.request().resourceType() === 'image' && response.status() >= 400)
+          errors.push(response.status() + ' ' + response.url());
+      });
+      for (const url of urls) {
+        await page.goto(url);
+        const photos = page.locator('main img');
+        expect(await photos.count(), url).toBeGreaterThanOrEqual(1);
+        // Only the main banner is preloaded; every other photo waits until it nears the screen.
+        await expect(page.locator('main img[fetchpriority="high"]'), url).toHaveCount(1);
+        await expect(page.locator('main img:not([fetchpriority="high"]):not([loading="lazy"])'), url).toHaveCount(0);
+        for (const img of await photos.all()) {
+          await expect(img).toHaveAttribute('alt', /\S{3,}/);
+          await img.scrollIntoViewIfNeeded();
+          const src = await img.getAttribute('src');
+          await expect
+            .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { message: url + ' ' + src })
+            .toBe(true);
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test('the AI + Odoo service speaks of RAG and MCP in plain words, in French and English', async ({ page }) => {
+  for (const [url, title, subtitle, bold] of [
+    ['/services', 'IA branchée sur Odoo', 'Des indicateurs pertinents et précis pour le contexte de votre propre IA (systèmes RAG et MCP)', 'Des réponses en quelques secondes, plutôt qu’une heure dans les rapports.'],
+    ['/en/services', 'AI connected to Odoo', 'Relevant and precise metrics for your own AI context (RAG and MCP systems)', 'Answers in seconds instead of an hour in reports.'],
+  ]) {
+    await page.goto(url + '#ia');
+    const card = page.locator('#ia');
+    await expect(card.locator('h2')).toHaveText(title);
+    await expect(card.locator('.service-subtitle')).toHaveText(subtitle);
+    await expect(card.locator('.benefit')).toHaveText(bold);
+    await expect(card.locator('.checklist li')).toHaveCount(4);
+    await expect(card).not.toContainText('Model Context Protocol');
+  }
+  await page.goto('/');
+  await expect(page.locator('.services-grid h3').nth(1)).toHaveText('IA branchée sur Odoo');
 });
