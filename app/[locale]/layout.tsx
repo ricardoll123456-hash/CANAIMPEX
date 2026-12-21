@@ -7,11 +7,18 @@ import '@/styles/global.css';
 import { Header, Logo } from '@/components/Header';
 import { ConsentBanner, ManageConsent } from '@/components/Consent';
 import { Measurement } from '@/components/Measurement';
+import { structuredData } from '@/lib/structured-data';
 import { copy, href, portalUrl, siteUrl, type Locale } from '@/lib/content';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const name = copy[(await params).locale === 'en' ? 'en' : 'fr'].name;
-  return { ...metadata, title: { default: name, template: '%s | ' + name }, applicationName: name };
+  const google = (process.env.NEXT_PUBLIC_GSC_VERIFICATION || '').trim();
+  return {
+    ...metadata,
+    title: { default: name, template: '%s | ' + name },
+    applicationName: name,
+    verification: google ? { google } : undefined,
+  };
 }
 
 const metadata: Metadata = {
@@ -72,6 +79,7 @@ export default async function Layout({
             </nav>
           </div>
         </footer>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(locale) }} />
         <ConsentBanner locale={locale} />
         <Measurement />
       </body>
