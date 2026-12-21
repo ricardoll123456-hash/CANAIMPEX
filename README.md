@@ -1,29 +1,22 @@
 # Cana Impex Group inc.
 
-Site Next.js bilingue. L’accueil anglais est accessible à `/`, sa version française à `/fr`. Les deux langues proposent les pages `/automobile`, `/digital`, `/contact`, `/privacy` et `/terms`. Les anciennes URL de devis et de catégorie redirigent vers une demande automobile.
+Site Next.js bilingue des services numériques de Cana Impex Group inc. : « La techno des grands, à la taille des PME. » Le français est à la racine (`/`), l’anglais sous `/en`. Pages : accueil, services, à propos, nous joindre, conditions et confidentialité, dans les deux langues.
 
 ## Développement
 
-Utiliser Node.js 24, puis `npm ci` et `npm run dev`. Les textes des activités sont dans `lib/divisions.ts`, les libellés dans `lib/content.ts` et les composants publics dans `components/`. Le contenu de la nouvelle vitrine est versionné dans Git. Les guides de la version automobile sous `docs/` et les données de l’ancien studio concernent la version d’octobre.
+Utiliser Node.js 24, puis `npm ci` et `npm run dev`.
 
-Le formulaire prépare un courriel à `canaimpexgroup@gmail.com` pour les deux activités. Le visiteur peut le relire et le copier avant de l’envoyer avec sa messagerie. `QUOTE_TO_EMAIL` sert à l’API d’envoi côté serveur. `NEXT_PUBLIC_SITE_URL` définit l’origine canonique.
+- Textes, adresses des pages et services : `lib/content.ts`
+- Conditions et politique de confidentialité (modèles à faire valider) : `lib/legal.ts`
+- Composants publics : `components/`, styles et variables de marque : `styles/global.css`
+- Logo, favicons, icônes d’application et images Open Graph : `npm run brand:export` (voir [docs/BRAND.md](docs/BRAND.md))
+
+Le formulaire prépare un courriel à `canaimpexgroup@gmail.com`. Le visiteur peut le relire et le copier avant de l’envoyer avec sa messagerie. `NEXT_PUBLIC_SITE_URL` définit l’origine canonique. Les anciennes adresses sont redirigées dans `next.config.ts` (voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ## Livraison
 
-Les stories partent de leur épopée et y reviennent. Vérifier `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` et `npm run test:e2e` avant la PR de l’épopée vers `develop`. Vercel prépare un aperçu de branche. Les promotions passent ensuite par `test` puis `main`.
+Vérifier `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` et `npm run test:e2e` avant la pull request vers `main`. Vercel prépare un aperçu de branche ; le propriétaire valide l’aperçu puis fusionne.
 
-La configuration BMAD 7.2.1 réside dans `_bmad/` et le plan dans [le dossier de l’épopée](_bmad-output/plan-e1-groupe.md). Pour installer les compétences Codex dans un nouveau checkout, utiliser les commandes suivantes, puis vérifier avec `bmad status` dans Codex.
+## Photographie
 
-```sh
-npx skills add 'bmad-code-org/BMAD-METHOD/skills/core-tools#v7.2.1' --skill '*' -a codex
-npx skills add 'bmad-code-org/BMAD-METHOD/skills/method#v7.2.1' --skill '*' -a codex
-```
-
-## Photographies
-
-Photographies d’illustration sous [licence Unsplash](https://unsplash.com/license).
-
-- [Montréal, Samuel Charron](https://unsplash.com/photos/AbhdkaNGnRM)
-- [Automobile, George Barros](https://unsplash.com/photos/3ZdKPcSQRIs)
-- [Tableau de bord, Carlos Muza](https://unsplash.com/photos/hpjSkU2UYSU)
-- [Travail en équipe, Annie Spratt](https://unsplash.com/photos/QckxruozjRg)
+[Montréal, Samuel Charron](https://unsplash.com/photos/AbhdkaNGnRM), sous [licence Unsplash](https://unsplash.com/license).
