@@ -11,7 +11,7 @@ Utiliser Node.js 24, puis `npm ci` et `npm run dev`.
 - Composants publics : `components/`, styles et variables de marque : `styles/global.css`
 - Logo, favicons, icônes d’application et images Open Graph : `npm run brand:export` (voir [docs/BRAND.md](docs/BRAND.md))
 
-Le formulaire prépare un courriel à `canaimpexgroup@gmail.com`. Le visiteur peut le relire et le copier avant de l’envoyer avec sa messagerie. `NEXT_PUBLIC_SITE_URL` définit l’origine canonique. Les anciennes adresses sont redirigées dans `next.config.ts` (voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+Le formulaire prépare un courriel à `info@canaimpex.com`. Le visiteur peut le relire et le copier avant de l’envoyer avec sa messagerie. `NEXT_PUBLIC_SITE_URL` définit l’origine canonique. Les anciennes adresses sont redirigées dans `next.config.ts` (voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ## Livraison
 

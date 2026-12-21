@@ -28,7 +28,7 @@ Refaire le site avec l’identité de marque v1 : « La techno des grands, à la
 - Aucun texte, image, page, menu, métadonnée ni entrée du plan du site ne parle d’automobile. Les anciennes adresses automobiles redirigent (308) vers l’accueil de leur langue.
 - Logo piste C en SVG dans l’en-tête et le pied de page, favicon et icônes d’application ; Manrope et Instrument Serif ; palette, boutons pilule ↗, cartes à 16 px, grille de 8 px, contenu de 1160 px au plus ; mode sombre ; contrastes WCAG AA (axe sans violation sérieuse en clair et en sombre).
 - Accueil conforme à la maquette : hero et slogan, 6 services, méthode en 3 étapes, bloc « Prix clair », appel à l’action. Aucun témoignage inventé : l’emplacement reste vide.
-- Pages Services (un bloc par service), À propos, Nous joindre (canaimpexgroup@gmail.com, Gatineau · Région de la capitale nationale, aucun numéro), Conditions et Confidentialité (Loi 25), marquées comme modèles à faire valider, sans aucun prix.
+- Pages Services (un bloc par service), À propos, Nous joindre (info@canaimpex.com, Gatineau · Région de la capitale nationale, aucun numéro), Conditions et Confidentialité (Loi 25), marquées comme modèles à faire valider, sans aucun prix.
 - Français à `/`, anglais à `/en` ; anciennes adresses anglaises vers `/en/...`, `/fr/...` vers `/...` (308) ; `hreflang` fr-CA, en-CA et x-default (français).
 - Titres, descriptions, Open Graph avec le slogan, sitemap, robots et manifeste à jour.
 - Aucune mention de client, de tiers exclus ni de prix de forfait.
