@@ -306,3 +306,20 @@ for (const viewport of [
     });
   }
 }
+
+test('the AI + Odoo service speaks of RAG and MCP in plain words, in French and English', async ({ page }) => {
+  for (const [url, title, subtitle, bold] of [
+    ['/services', 'IA branchée sur Odoo', 'Des indicateurs pertinents et précis pour le contexte de votre propre IA (systèmes RAG et MCP)', 'Des réponses en quelques secondes, plutôt qu’une heure dans les rapports.'],
+    ['/en/services', 'AI connected to Odoo', 'Relevant and precise metrics for your own AI context (RAG and MCP systems)', 'Answers in seconds instead of an hour in reports.'],
+  ]) {
+    await page.goto(url + '#ia');
+    const card = page.locator('#ia');
+    await expect(card.locator('h2')).toHaveText(title);
+    await expect(card.locator('.service-subtitle')).toHaveText(subtitle);
+    await expect(card.locator('.benefit')).toHaveText(bold);
+    await expect(card.locator('.checklist li')).toHaveCount(4);
+    await expect(card).not.toContainText('Model Context Protocol');
+  }
+  await page.goto('/');
+  await expect(page.locator('.services-grid h3').nth(1)).toHaveText('IA branchée sur Odoo');
+});

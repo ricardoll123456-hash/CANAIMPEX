@@ -293,6 +293,7 @@ export function ServicesPage({ locale }: Language) {
               <div>
                 <Icon size={32} strokeWidth={stroke} aria-hidden="true" className="card-icon" />
                 <h2 id={id + '-title'}>{service.title}</h2>
+                {service.subtitle && <p className="service-subtitle">{service.subtitle}</p>}
                 <p>{service.intro}</p>
                 <p className="benefit">{service.benefit}</p>
               </div>

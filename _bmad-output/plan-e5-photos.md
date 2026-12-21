@@ -52,5 +52,6 @@ Choisir 15 photos Unsplash (licence vérifiée sur chaque page : « Free to use 
 
 - 2026-12-21 · La photo d’accueil d’E3 (« Ottawa skyline 2018 », Dennis G. Jarvis, CC BY-SA 2.0) est remplacée par une photo sous licence Unsplash du même point de vue (colline du Parlement vue du Musée canadien de l’histoire, à Gatineau) : la règle de cette story exclut le CC BY-SA. `docs/licenses/Photo-Gatineau-Ottawa-CC-BY-SA-2.0.txt` est retiré.
 - 2026-12-21 · Voile des bandeaux abaissé de 80 % à 62 % pour que les photos restent lumineuses ; le texte blanc reste lisible.
+- 2026-12-21 · Demande du propriétaire sur la même PR : la carte « IA branchée sur Odoo » de la page Services (FR et EN) devient moins technique. Titre court conservé (aussi sur l’accueil, dans le formulaire et le JSON-LD) et nouveau sous-titre : « Des indicateurs pertinents et précis pour le contexte de votre propre IA (systèmes RAG et MCP) » / « Relevant and precise metrics for your own AI context (RAG and MCP systems) ». Paragraphe avec deux exemples de questions, puis RAG et MCP en mots simples ; nouvelle phrase en gras et nouvelle liste « Ce qui est inclus ». « Sans exportation » devient « aucun fichier à exporter » : le test e2e interdit le mot « exportation » (ancien contenu d’export de véhicules). Test e2e ajouté pour cette carte.
 
 ## Review Triage Log

@@ -467,6 +467,13 @@ img {
   padding: 0;
   margin: 16px 0 32px;
 }
+.service-subtitle {
+  margin: -8px 0 16px;
+  color: var(--heading);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
 .checklist li {
   display: flex;
   gap: 12px;
