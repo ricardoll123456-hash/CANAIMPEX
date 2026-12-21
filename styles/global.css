@@ -323,7 +323,7 @@ img {
   object-position: 50% 55%;
 }
 .hero::before {
-  /* Flat marine veil over the evening photo: no gradient. */
+  /* Flat marine veil over the Gatineau-Ottawa photo: no gradient. */
   content: '';
   position: absolute;
   inset: 0;
