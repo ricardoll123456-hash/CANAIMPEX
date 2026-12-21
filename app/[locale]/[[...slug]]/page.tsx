@@ -1,112 +1,118 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
-import { Home, Services, Legal } from '@/components/Pages';
-import { ProjectForm } from '@/components/ProjectForm';
-import { copy, href, routePaths, vehicles, type Locale } from '@/lib/content';
-import { divisions } from '@/lib/divisions';
+import { notFound } from 'next/navigation';
+import { About, Contact, Home, Legal, Received, ServicesPage } from '@/components/Pages';
+import {
+  alternates,
+  copy,
+  href,
+  pageFromSlug,
+  publicPages,
+  routes,
+  serviceIds,
+  type Locale,
+  type PageKey,
+  type ServiceId,
+} from '@/lib/content';
+import { privacy, terms } from '@/lib/legal';
 
 type Props = {
   params: Promise<{ locale: Locale; slug?: string[] }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export function generateStaticParams() {
-  return routePaths.map((path) => ({ slug: path ? [path] : [] }));
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  const locale: Locale = params.locale === 'en' ? 'en' : 'fr';
+  return publicPages.map((page) => {
+    const slug = routes[page][locale];
+    return { slug: slug ? [slug] : [] };
+  });
+}
+
+function resolve(locale: Locale, slug: string[] = []): PageKey | undefined {
+  if (slug.length > 1) return undefined;
+  return pageFromSlug(locale, slug[0] ?? '');
+}
+
+function titleFor(locale: Locale, page: PageKey) {
+  const t = copy[locale];
+  return {
+    home: null,
+    services: t.servicesPageTitle,
+    about: t.about,
+    contact: t.contact,
+    terms: terms[locale].title,
+    privacy: privacy[locale].title,
+    received: t.receivedTitle,
+  }[page];
+}
+
+function descriptionFor(locale: Locale, page: PageKey) {
+  const t = copy[locale];
+  return {
+    home: t.description,
+    services: t.servicesPageLead,
+    about: t.aboutLead,
+    contact: t.contactLead,
+    terms: terms[locale].lead,
+    privacy: privacy[locale].lead,
+    received: t.description,
+  }[page];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, slug = [] } = await params;
-  const path = slug.join('/');
+  const { locale, slug } = await params;
+  const page = copy[locale] && resolve(locale, slug);
+  if (!page) return {};
+  if (page === 'received') return { robots: { index: false, follow: false } };
   const t = copy[locale];
-  if (path === 'request-received') return { robots: { index: false, follow: false } };
-  if (!t || !routePaths.includes(path)) return {};
-  const division = path === 'automobile' || path === 'digital' ? divisions[locale][path] : null;
-  const title =
-    division?.title ||
-    ({ contact: t.contact, privacy: t.privacy, terms: t.terms } as Record<string, string>)[path];
-  const description = division?.intro || (path === 'contact' ? t.draft : t.lead);
-  const url = '/' + path;
+  const title = titleFor(locale, page);
+  const description = descriptionFor(locale, page);
+  const slogan = t.slogan + ' ' + t.sloganAccent;
+  const url = href(locale, page);
   return {
-    title: title || { absolute: 'Cana Impex Group inc.' },
+    title: title ?? { absolute: t.name + ' · ' + slogan },
     description,
-    alternates: {
-      canonical: href(locale, url),
-      languages: { en: url, fr: href('fr', url), 'x-default': url },
-    },
+    alternates: { canonical: url, languages: alternates(page) },
     openGraph: {
-      title: title || 'Cana Impex Group inc.',
+      type: 'website',
+      siteName: t.name,
+      locale: locale === 'fr' ? 'fr_CA' : 'en_CA',
+      alternateLocale: locale === 'fr' ? 'en_CA' : 'fr_CA',
+      title: title ? title + ' · ' + slogan : slogan,
       description,
-      url: href(locale, url),
-      images: ['/images/' + (division ? path : 'montreal') + '.webp'],
+      url,
+      images: [{ url: '/brand/og-' + locale + '.jpg', width: 1200, height: 630, alt: slogan }],
     },
+    twitter: { card: 'summary_large_image', title: title ?? slogan, description },
     robots: process.env.VERCEL_ENV === 'preview' ? { index: false, follow: false } : undefined,
   };
 }
 
 export default async function Page({ params, searchParams }: Props) {
-  const { locale, slug = [] } = await params;
-  const path = slug.join('/');
-  const t = copy[locale];
-  if (!t) notFound();
-  if (!path) return <Home locale={locale} />;
-  if (path === 'automobile' || path === 'digital') return <Services locale={locale} kind={path} />;
-  if (path === 'privacy' || path === 'terms')
-    return <Legal locale={locale} privacy={path === 'privacy'} />;
-  if (path === 'request-received') {
-    const { reference } = await searchParams;
-    const valid = typeof reference === 'string' && /^CI-[A-F0-9]{8,12}$/.test(reference);
-    return (
-      <main id="main" className="inner">
-        <div className="wrap reading">
-          <h1>{locale === 'fr' ? 'Suivi de la demande' : 'Request status'}</h1>
-          {valid && (
-            <p>
-              {locale === 'fr' ? 'Votre référence' : 'Your reference'} · {reference}
-            </p>
-          )}
-          <a href={href(locale)}>{t.home}</a>
-        </div>
-      </main>
-    );
+  const { locale, slug } = await params;
+  if (!copy[locale]) notFound();
+  const page = resolve(locale, slug);
+  if (!page) notFound();
+  switch (page) {
+    case 'home':
+      return <Home locale={locale} />;
+    case 'services':
+      return <ServicesPage locale={locale} />;
+    case 'about':
+      return <About locale={locale} />;
+    case 'terms':
+      return <Legal locale={locale} page={terms[locale]} />;
+    case 'privacy':
+      return <Legal locale={locale} page={privacy[locale]} />;
+    case 'contact': {
+      const { service } = await searchParams;
+      const known = serviceIds.find((id) => id === service) as ServiceId | undefined;
+      return <Contact locale={locale} service={known} />;
+    }
+    case 'received': {
+      const { reference } = await searchParams;
+      const valid = typeof reference === 'string' && /^CI-[A-F0-9]{8,12}$/.test(reference);
+      return <Received locale={locale} reference={valid ? reference : undefined} />;
+    }
   }
-  if (path === 'about') permanentRedirect(href(locale, '/#group'));
-  if (
-    ['services', 'vehicles', 'insights', 'how-it-works'].includes(path) ||
-    /^(services|insights)\/(vehicle-sourcing|export-shipping|vehicle-request|vehicle-inspection|export-preparation)$/.test(
-      path,
-    )
-  ) {
-    permanentRedirect(href(locale, '/automobile'));
-  }
-  const category = vehicles.find((item) => path === 'vehicles/' + item.slug);
-  if (category) permanentRedirect(href(locale, '/contact?division=automobile&vehicle=' + category.slug));
-  if (path !== 'contact' && path !== 'quote') notFound();
-  const query = await searchParams;
-  const vehicle = vehicles.find((item) => item.slug === query.vehicle);
-  if (path === 'quote') {
-    permanentRedirect(
-      href(locale, '/contact?division=automobile') + (vehicle ? '&vehicle=' + vehicle.slug : ''),
-    );
-  }
-  const division = query.division === 'digital' ? 'digital' : 'automobile';
-  const recipient = 'canaimpexgroup@gmail.com';
-  return (
-    <main id="main" className="inner">
-      <div className="wrap contact">
-        <div>
-          <span className="label">{t.contact}</span>
-          <h1>{t.project}</h1>
-          <p>{t.draft}</p>
-          <a className="contact-email" href={'mailto:' + recipient}>{recipient}</a>
-        </div>
-        <ProjectForm
-          key={division + (vehicle?.slug || '')}
-          locale={locale}
-          division={division}
-          recipient={recipient}
-          vehicle={vehicle?.name[locale]}
-        />
-      </div>
-    </main>
-  );
 }
