@@ -1,64 +1,431 @@
-import data from './data.json';
+export type Locale = 'fr' | 'en';
+export const locales = ['fr', 'en'] as const;
 
-export type Locale = 'en' | 'fr';
-export const vehicles = data.vehicles;
-export type VehicleCategory = (typeof vehicles)[number];
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://canaimpex.vercel.app').replace(
   /\/$/,
   '',
 );
-export const routePaths = ['', 'automobile', 'digital', 'contact', 'privacy', 'terms'];
+export const email = 'canaimpexgroup@gmail.com';
 
-export function href(locale: Locale, path = '/') {
-  if (locale === 'en') return path;
-  return path === '/' ? '/fr' : '/fr' + path;
+/** Pages and their address in each language. French lives at the root, English under /en. */
+export const routes = {
+  home: { fr: '', en: '' },
+  services: { fr: 'services', en: 'services' },
+  about: { fr: 'a-propos', en: 'about' },
+  contact: { fr: 'nous-joindre', en: 'contact' },
+  terms: { fr: 'conditions', en: 'terms' },
+  privacy: { fr: 'confidentialite', en: 'privacy' },
+  received: { fr: 'demande-recue', en: 'request-received' },
+} as const;
+export type PageKey = keyof typeof routes;
+/** Pages listed in the sitemap and pre-rendered. */
+export const publicPages: PageKey[] = ['home', 'services', 'about', 'contact', 'terms', 'privacy'];
+
+export function href(locale: Locale, page: PageKey = 'home', hash = '') {
+  const slug = routes[page][locale];
+  const base = locale === 'fr' ? '/' + slug : '/en' + (slug ? '/' + slug : '');
+  return base + (hash ? '#' + hash : '');
 }
+
+export function pageFromSlug(locale: Locale, slug: string): PageKey | undefined {
+  return (Object.keys(routes) as PageKey[]).find((key) => routes[key][locale] === slug);
+}
+
+/** Alternate links for a page: French is the default language. */
+export function alternates(page: PageKey) {
+  return {
+    'fr-CA': href('fr', page),
+    'en-CA': href('en', page),
+    'x-default': href('fr', page),
+  };
+}
+
+export const serviceIds = ['odoo', 'ia', 'formation', 'cyber', 'magasin', 'marketing'] as const;
+export type ServiceId = (typeof serviceIds)[number];
+
+type Service = {
+  title: string;
+  summary: string;
+  intro: string;
+  includes: string[];
+  benefit: string;
+};
+
+export const services: Record<Locale, Record<ServiceId, Service>> = {
+  fr: {
+    odoo: {
+      title: 'Soutien et intégration Odoo',
+      summary: 'Implantation, configuration et soutien de votre Odoo, par une équipe qui connaît votre entreprise.',
+      intro:
+        'Odoo regroupe la vente, l’inventaire, la comptabilité et la clientèle dans un seul logiciel. Nous l’adaptons à votre façon de travailler et nous restons là après la mise en service.',
+      includes: [
+        'Analyse de vos processus et plan d’implantation écrit',
+        'Configuration des modules, migration de vos données et branchements avec vos autres outils',
+        'Formation de vos employés sur leurs tâches réelles',
+        'Soutien continu : questions, corrections et améliorations',
+      ],
+      benefit: 'Vous avez un seul interlocuteur qui connaît votre configuration.',
+    },
+    ia: {
+      title: 'IA branchée sur Odoo (MCP)',
+      summary: 'Un assistant d’IA qui consulte vos données Odoo, avec les droits que vous décidez.',
+      intro:
+        'Le MCP (Model Context Protocol) est un standard ouvert qui permet à un assistant d’IA de lire et d’utiliser les données d’un logiciel. Nous le branchons sur votre Odoo pour que votre équipe pose ses questions en français, sans exporter de fichiers.',
+      includes: [
+        'Choix des cas d’usage utiles : ventes, inventaire, suivi des clients',
+        'Branchement sécurisé de l’assistant à Odoo, avec des accès limités par rôle',
+        'Journal des actions pour savoir ce que l’assistant a consulté',
+        'Essais avec votre équipe avant le déploiement',
+      ],
+      benefit: 'Vos employés obtiennent une réponse en quelques secondes plutôt qu’en fouillant des rapports.',
+    },
+    formation: {
+      title: 'Formation en IA',
+      summary: 'Des ateliers pratiques pour que votre équipe utilise l’IA dans son travail de tous les jours.',
+      intro:
+        'Nous formons vos employés à partir de leurs propres tâches : rédiger, résumer, analyser et préparer des documents. Chaque atelier se termine par des façons de faire que l’équipe peut réutiliser.',
+      includes: [
+        'Ateliers en groupe, sur place ou à distance',
+        'Exemples tirés de vos tâches réelles',
+        'Règles d’usage claires : ce qu’on peut confier à l’IA et ce qu’on garde à l’interne',
+        'Aide-mémoire remis à chaque participant',
+      ],
+      benefit: 'Votre équipe gagne du temps sur les tâches répétitives, en sachant ce qu’elle fait.',
+    },
+    cyber: {
+      title: 'Cybersécurité',
+      summary: 'Réduire les risques avec des mesures concrètes, vérifiées et expliquées simplement.',
+      intro:
+        'Aucune entreprise n’est à l’abri à 100 %. Nous réduisons les risques les plus probables pour une PME : mots de passe faibles, courriels frauduleux, sauvegardes absentes et accès trop larges.',
+      includes: [
+        'Portrait de vos risques et liste de mesures par ordre de priorité',
+        'Double authentification, gestion des accès et des appareils',
+        'Sauvegardes vérifiées et plan de reprise',
+        'Sensibilisation de vos employés à l’hameçonnage',
+      ],
+      benefit: 'Vous savez où vous en êtes et ce qui reste à faire, par écrit.',
+    },
+    magasin: {
+      title: 'Automatisation en magasin',
+      summary: 'Étiquettes électroniques et RFID branchées sur Odoo : vos prix et votre inventaire restent à jour.',
+      intro:
+        'Les étiquettes de prix électroniques se mettent à jour depuis Odoo, sans réimpression. La RFID (identification par radiofréquence) permet de compter l’inventaire sans scanner chaque article.',
+      includes: [
+        'Choix du matériel selon votre magasin',
+        'Installation et branchement des étiquettes électroniques à Odoo',
+        'Inventaire et suivi des articles par RFID',
+        'Formation du personnel et soutien après l’installation',
+      ],
+      benefit: 'Le prix en tablette correspond au prix en caisse.',
+    },
+    marketing: {
+      title: 'Marketing automatisé',
+      summary: 'Courriels, relances et suivis qui partent au bon moment, à partir de vos données.',
+      intro:
+        'Nous mettons en place des envois automatiques à partir de vos données clients : bienvenue, relance de soumission, rappel de renouvellement. Nous configurons les envois pour respecter la Loi canadienne anti-pourriel (LCAP).',
+      includes: [
+        'Séquences de courriels selon les gestes de vos clients',
+        'Segmentation de vos listes à partir d’Odoo',
+        'Gestion du consentement et du désabonnement',
+        'Suivi des résultats : ouvertures, clics et demandes reçues',
+      ],
+      benefit: 'Vos clients reçoivent le bon message sans que vous ayez à y penser.',
+    },
+  },
+  en: {
+    odoo: {
+      title: 'Odoo support and integration',
+      summary: 'Setup, configuration and support for your Odoo, by a team that knows your business.',
+      intro:
+        'Odoo brings sales, inventory, accounting and customers together in one system. We adapt it to the way you work, and we stay with you after launch.',
+      includes: [
+        'Review of your processes and a written implementation plan',
+        'Module configuration, data migration and connections to your other tools',
+        'Training for your staff on their real tasks',
+        'Ongoing support: questions, fixes and improvements',
+      ],
+      benefit: 'You have one point of contact who knows your setup.',
+    },
+    ia: {
+      title: 'AI connected to Odoo (MCP)',
+      summary: 'An AI assistant that reads your Odoo data, with the permissions you decide.',
+      intro:
+        'MCP (Model Context Protocol) is an open standard that lets an AI assistant read and use data from a software system. We connect it to your Odoo so your team can ask questions in plain language, without exporting files.',
+      includes: [
+        'Selection of useful cases: sales, inventory, customer follow-up',
+        'Secure connection between the assistant and Odoo, with role-based access',
+        'An activity log showing what the assistant looked up',
+        'Trials with your team before rollout',
+      ],
+      benefit: 'Your staff get an answer in seconds instead of digging through reports.',
+    },
+    formation: {
+      title: 'AI training',
+      summary: 'Hands-on workshops so your team uses AI in its everyday work.',
+      intro:
+        'We train your staff using their own tasks: writing, summarizing, analyzing and preparing documents. Each workshop ends with methods the team can reuse.',
+      includes: [
+        'Group workshops, on site or remote',
+        'Examples drawn from your real tasks',
+        'Clear usage rules: what AI can handle and what stays in-house',
+        'A quick-reference guide for every participant',
+      ],
+      benefit: 'Your team saves time on repetitive work and knows what it is doing.',
+    },
+    cyber: {
+      title: 'Cybersecurity',
+      summary: 'Lower your risk with concrete measures, verified and explained plainly.',
+      intro:
+        'No business is 100% safe. We reduce the risks most likely to affect a small business: weak passwords, fraudulent emails, missing backups and overly broad access.',
+      includes: [
+        'A risk overview and a prioritized list of measures',
+        'Two-factor authentication, access and device management',
+        'Tested backups and a recovery plan',
+        'Phishing awareness for your staff',
+      ],
+      benefit: 'You know where you stand and what is left to do, in writing.',
+    },
+    magasin: {
+      title: 'In-store automation',
+      summary: 'Electronic shelf labels and RFID connected to Odoo, so prices and inventory stay current.',
+      intro:
+        'Electronic shelf labels update from Odoo with no reprinting. RFID (radio-frequency identification) lets you count inventory without scanning each item.',
+      includes: [
+        'Hardware selection for your store',
+        'Installation and connection of electronic labels to Odoo',
+        'RFID inventory and item tracking',
+        'Staff training and support after installation',
+      ],
+      benefit: 'The price on the shelf matches the price at the till.',
+    },
+    marketing: {
+      title: 'Automated marketing',
+      summary: 'Emails, reminders and follow-ups sent at the right time, from your own data.',
+      intro:
+        'We set up automatic emails based on your customer data: welcome messages, quote follow-ups, renewal reminders. We configure every send to comply with Canada’s Anti-Spam Legislation (CASL).',
+      includes: [
+        'Email sequences triggered by customer actions',
+        'List segmentation from Odoo',
+        'Consent and unsubscribe management',
+        'Results tracking: opens, clicks and inquiries received',
+      ],
+      benefit: 'Your customers get the right message without you having to think about it.',
+    },
+  },
+};
 
 export const copy = {
   fr: {
+    name: 'Cana Impex Group inc.',
     home: 'Accueil',
-    auto: 'Automobile',
-    digital: 'Numérique',
-    group: 'Le groupe',
+    services: 'Services',
+    method: 'Méthode',
+    pricing: 'Prix clair',
+    about: 'À propos',
     contact: 'Nous joindre',
     privacy: 'Confidentialité',
-    terms: 'Conditions d’utilisation',
-    headline: 'Au-delà des',
-    accent: 'frontières.',
-    lead: 'Cana Impex Group inc. vous accompagne dans l’exportation de véhicules et la transformation numérique de votre entreprise.',
-    discover: 'Découvrir nos services',
-    project: 'Parlons de votre projet',
-    about: 'Deux expertises, un même point de départ.',
-    text: 'Pour exporter un véhicule, il faut connaître votre budget et votre destination. Pour automatiser une tâche, il faut voir comment votre équipe travaille. Dans les deux cas, nous commençons par vos contraintes pour vous proposer des étapes claires.',
-    other: 'Découvrez aussi',
-    quote: 'Demander un devis',
-    draft: 'Décrivez votre besoin, puis relisez votre demande avant de l’envoyer avec votre messagerie.',
-    choose: 'Quel véhicule recherchez-vous ?',
+    terms: 'Conditions',
     menu: 'Menu',
     close: 'Fermer',
     skip: 'Aller au contenu',
+    mainNav: 'Navigation principale',
+    footerNav: 'Liens du pied de page',
+    switchLabel: 'Read in English',
+    location: 'Montréal, Canada',
+    slogan: 'La techno des grands,',
+    sloganAccent: 'à la taille des PME.',
+    support: 'Un seul interlocuteur. Zéro jargon.',
+    description:
+      'Odoo, IA, cybersécurité et automatisation en magasin pour les PME du Québec et du Canada. Un seul interlocuteur et un prix fixe chaque mois.',
+    lead: 'Odoo, IA, cybersécurité et automatisation en magasin. Un seul interlocuteur, aucun jargon et un prix fixe chaque mois.',
+    talk: 'Parlons de votre projet',
+    seePlans: 'Voir les forfaits',
+    servicesLabel: 'Nos services',
+    servicesTitle: 'Six services,',
+    servicesAccent: 'un seul interlocuteur.',
+    servicesLead: 'Chaque service peut être pris seul ou réuni dans un même forfait mensuel.',
+    learnMore: 'En savoir plus',
+    allServices: 'Voir tous les services',
+    methodLabel: 'Notre méthode',
+    methodTitle: 'Trois étapes,',
+    methodAccent: 'sans surprise.',
+    steps: [
+      {
+        title: 'On écoute',
+        body: 'Une rencontre pour comprendre votre entreprise, vos outils et ce qui vous fait perdre du temps.',
+      },
+      {
+        title: 'On propose',
+        body: 'Un plan et un prix fixe, par écrit. Vous savez ce qui sera fait, quand et pour combien.',
+      },
+      {
+        title: 'On livre et on reste',
+        body: 'Nous livrons ce qui est prévu, nous formons votre équipe et nous assurons le soutien ensuite.',
+      },
+    ],
+    priceLabel: 'Prix clair',
+    priceTitle: 'Fixe,',
+    priceAccent: 'chaque mois.',
+    priceLead:
+      'Votre forfait réunit les services dont vous avez besoin, à un prix mensuel fixe confirmé par écrit avant de commencer.',
+    pricePoints: [
+      'Un prix mensuel fixe, établi par écrit',
+      'Paiement mensuel par Stripe : débit préautorisé ou carte',
+      'Contrat de 12 mois, préavis de 30 jours',
+      'Taxes (TPS et TVQ) en sus',
+    ],
+    priceCta: 'Demander une proposition',
+    readTerms: 'Lire les conditions',
+    ctaTitle: 'Une heure pour voir',
+    ctaAccent: 'ce qu’on peut simplifier.',
+    ctaLead: 'Décrivez-nous votre situation. Nous vous répondons par courriel pour fixer une rencontre.',
+    servicesPageTitle: 'Nos services',
+    servicesPageLead:
+      'Odoo, intelligence artificielle, cybersécurité, magasin et marketing : six services pour les PME, offerts par une seule équipe.',
+    includes: 'Ce qui est compris',
+    askAbout: 'Parler de ce service',
+    aboutTitle: 'La technologie des grandes entreprises,',
+    aboutAccent: 'pour les PME.',
+    aboutLead:
+      'Cana Impex Group inc. est une entreprise de Montréal. Nous donnons aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
+    missionLabel: 'Notre mission',
+    mission:
+      'Donner aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
+    promiseLabel: 'Notre promesse',
+    promise: 'La technologie d’une grande entreprise. Un seul interlocuteur. Un prix clair chaque mois.',
+    forLabel: 'Pour qui',
+    forText:
+      'Les PME de 10 à 200 employés qui utilisent Odoo ou qui sont prêtes à l’adopter. Nous relions Odoo, l’IA, la sécurité et le magasin, pour que vous n’ayez pas à coordonner plusieurs fournisseurs.',
+    valuesLabel: 'Nos valeurs',
+    values: [
+      { title: 'Clarté', body: 'Des mots simples, un plan écrit et un prix connu d’avance.' },
+      { title: 'Fiabilité', body: 'Nous faisons ce qui est prévu, et nous vous disons où nous en sommes.' },
+      { title: 'Proximité', body: 'Une équipe d’ici, qui connaît votre entreprise et répond à vos questions.' },
+    ],
+    contactTitle: 'Parlons de',
+    contactAccent: 'votre projet.',
+    contactLead:
+      'Décrivez votre besoin, puis relisez votre demande avant de l’envoyer avec votre messagerie. Vous pouvez aussi nous écrire directement.',
+    emailLabel: 'Courriel',
+    whereLabel: 'Où nous trouver',
+    template: 'Modèle à faire valider',
+    templateNote:
+      'Ce texte est un modèle général. Il doit être validé par un conseiller juridique avant d’être considéré comme définitif. En cas d’écart, votre contrat signé prévaut.',
+    updated: 'Dernière mise à jour : décembre 2026',
+    receivedTitle: 'Suivi de la demande',
+    reference: 'Votre référence',
+    notFound: 'Page introuvable',
+    notFoundBody: 'Cette page n’existe pas ou a été déplacée.',
   },
   en: {
+    name: 'Cana Impex Group Inc.',
     home: 'Home',
-    auto: 'Automotive',
-    digital: 'Digital',
-    group: 'Our group',
+    services: 'Services',
+    method: 'Method',
+    pricing: 'Clear pricing',
+    about: 'About',
     contact: 'Contact us',
     privacy: 'Privacy',
-    terms: 'Terms of use',
-    headline: 'Beyond',
-    accent: 'borders.',
-    lead: 'Cana Impex Group Inc. helps you source and export vehicles and bring digital tools into your daily operations.',
-    discover: 'Explore our services',
-    project: 'Tell us about your project',
-    about: 'Two services, one starting point.',
-    text: 'To export a vehicle, we need to know your budget and destination. To automate a task, we need to see how your team works. In both cases, we start with those details and outline the next steps with you.',
-    other: 'Also explore',
-    quote: 'Request a quote',
-    draft: 'Describe your project, then review your request before sending it through your email app.',
-    choose: 'What vehicle are you looking for?',
+    terms: 'Terms',
     menu: 'Menu',
     close: 'Close',
     skip: 'Skip to content',
+    mainNav: 'Main navigation',
+    footerNav: 'Footer links',
+    switchLabel: 'Lire en français',
+    location: 'Montréal, Canada',
+    slogan: 'Big-company tech,',
+    sloganAccent: 'sized for small business.',
+    support: 'One point of contact. Zero jargon.',
+    description:
+      'Odoo, AI, cybersecurity and in-store automation for small and mid-sized businesses in Québec and Canada. One point of contact and a fixed monthly price.',
+    lead: 'Odoo, AI, cybersecurity and in-store automation. One point of contact, no jargon and a fixed price every month.',
+    talk: 'Tell us about your project',
+    seePlans: 'See our plans',
+    servicesLabel: 'Our services',
+    servicesTitle: 'Six services,',
+    servicesAccent: 'one point of contact.',
+    servicesLead: 'Take any service on its own or combine several in a single monthly plan.',
+    learnMore: 'Learn more',
+    allServices: 'See all services',
+    methodLabel: 'Our method',
+    methodTitle: 'Three steps,',
+    methodAccent: 'no surprises.',
+    steps: [
+      {
+        title: 'We listen',
+        body: 'A meeting to understand your business, your tools and what is costing you time.',
+      },
+      {
+        title: 'We propose',
+        body: 'A plan and a fixed price, in writing. You know what will be done, when and for how much.',
+      },
+      {
+        title: 'We deliver and stay',
+        body: 'We deliver what was planned, train your team and keep supporting you afterwards.',
+      },
+    ],
+    priceLabel: 'Clear pricing',
+    priceTitle: 'Fixed,',
+    priceAccent: 'every month.',
+    priceLead:
+      'Your plan combines the services you need at a fixed monthly price, confirmed in writing before we start.',
+    pricePoints: [
+      'A fixed monthly price, set in writing',
+      'Monthly payment through Stripe: pre-authorized debit or card',
+      '12-month agreement, 30 days’ notice',
+      'Taxes (GST and QST) extra',
+    ],
+    priceCta: 'Request a proposal',
+    readTerms: 'Read the terms',
+    ctaTitle: 'One hour to see',
+    ctaAccent: 'what we can simplify.',
+    ctaLead: 'Tell us about your situation. We will reply by email to set up a meeting.',
+    servicesPageTitle: 'Our services',
+    servicesPageLead:
+      'Odoo, artificial intelligence, cybersecurity, retail and marketing: six services for small and mid-sized businesses, delivered by one team.',
+    includes: 'What is included',
+    askAbout: 'Discuss this service',
+    aboutTitle: 'Big-company technology,',
+    aboutAccent: 'for small business.',
+    aboutLead:
+      'Cana Impex Group Inc. is a Montréal company. We give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',
+    missionLabel: 'Our mission',
+    mission:
+      'To give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',
+    promiseLabel: 'Our promise',
+    promise: 'Big-company technology. One point of contact. A clear price every month.',
+    forLabel: 'Who we serve',
+    forText:
+      'Businesses with 10 to 200 employees that use Odoo or are ready to adopt it. We connect Odoo, AI, security and your store, so you do not have to coordinate several suppliers.',
+    valuesLabel: 'Our values',
+    values: [
+      { title: 'Clarity', body: 'Plain words, a written plan and a price known in advance.' },
+      { title: 'Reliability', body: 'We do what was planned, and we tell you where things stand.' },
+      { title: 'Proximity', body: 'A local team that knows your business and answers your questions.' },
+    ],
+    contactTitle: 'Tell us about',
+    contactAccent: 'your project.',
+    contactLead:
+      'Describe what you need, then review your request before sending it through your email app. You can also write to us directly.',
+    emailLabel: 'Email',
+    whereLabel: 'Where to find us',
+    template: 'Template pending review',
+    templateNote:
+      'This text is a general template. It must be reviewed by legal counsel before it is considered final. If anything differs, your signed agreement prevails.',
+    updated: 'Last updated: December 2026',
+    receivedTitle: 'Request status',
+    reference: 'Your reference',
+    notFound: 'Page not found',
+    notFoundBody: 'This page does not exist or has moved.',
   },
+} as const;
+
+/**
+ * Testimonial slot: stays empty until a real client gives written permission to be quoted.
+ * Never fill it with invented content.
+ */
+export const testimonial: Record<Locale, { quote: string; author: string } | null> = {
+  fr: null,
+  en: null,
 };
