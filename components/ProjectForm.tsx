@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import styles from './ProjectForm.module.css';
+import { serviceIds, services, type Locale, type ServiceId } from '@/lib/content';
 
-type Locale = 'fr' | 'en';
-type Division = 'automobile' | 'digital';
-type Props = { locale: Locale; division: Division; recipient: string; vehicle?: string };
+type Topic = ServiceId | 'autre';
+type Props = { locale: Locale; service?: ServiceId; recipient: string };
+const topics: Topic[] = [...serviceIds, 'autre'];
 
 // Mail clients may truncate long mailto links: past this length the body is copied by hand.
 const MAX_MAILTO_LENGTH = 1800;
@@ -13,19 +14,12 @@ const copy = {
   fr: {
     title: 'Décrivez votre projet',
     topic: 'Sujet',
-    topics: { automobile: 'Automobile', digital: 'Numérique' },
+    other: 'Autre besoin',
     name: 'Nom',
     email: 'Courriel',
     message: 'Message',
     required: 'obligatoire',
-    hint: {
-      automobile:
-        'Indiquez le véhicule recherché, l’année, l’état, la quantité et le pays de destination.',
-      vehicle: (v: string) =>
-        `Précisez vos attentes pour ${v} : année, état, quantité et pays de destination.`,
-      digital:
-        'Décrivez le processus à automatiser, le tableau de bord ou la formation souhaitée, et vos délais.',
-    },
+    hint: 'Décrivez votre entreprise, vos outils actuels, ce que vous voulez simplifier et vos délais.',
     note: 'Vous pourrez modifier votre message avant l’envoi.',
     prepare: 'Relire ma demande',
     reviewTitle: 'Relisez votre demande',
@@ -41,25 +35,17 @@ const copy = {
     copied: 'Texte copié',
     copyFailed: 'Copie impossible : le texte est sélectionné, copiez-le manuellement.',
     edit: 'Modifier ma demande',
-    subject: { automobile: 'Projet automobile', digital: 'Projet numérique' },
-    vehicle: 'Véhicule',
+    subject: 'Projet',
   },
   en: {
     title: 'Describe your project',
     topic: 'Topic',
-    topics: { automobile: 'Automotive', digital: 'Digital' },
+    other: 'Something else',
     name: 'Name',
     email: 'Email',
     message: 'Message',
     required: 'required',
-    hint: {
-      automobile:
-        'Tell us the vehicle you are looking for, year, condition, quantity and destination country.',
-      vehicle: (v: string) =>
-        `Tell us what you expect for ${v}: year, condition, quantity and destination country.`,
-      digital:
-        'Describe the process to automate, the dashboard or the training you need, and your timeline.',
-    },
+    hint: 'Describe your business, your current tools, what you want to simplify and your timeline.',
     note: 'You can edit your message before sending it.',
     prepare: 'Review my request',
     reviewTitle: 'Review your request',
@@ -73,8 +59,7 @@ const copy = {
     copied: 'Text copied',
     copyFailed: 'Copy failed: the text is selected, please copy it manually.',
     edit: 'Edit my request',
-    subject: { automobile: 'Automotive project', digital: 'Digital project' },
-    vehicle: 'Vehicle',
+    subject: 'Project',
   },
 } as const;
 
@@ -88,7 +73,8 @@ export function ProjectForm(props: Props) {
     () => true,
     () => false,
   );
-  return ready ? <DraftForm {...props} /> : null;
+  // Until then, an empty panel of the form's height keeps the layout from shifting.
+  return ready ? <DraftForm {...props} /> : <div className={`${styles.panel} ${styles.placeholder}`} aria-hidden="true" />;
 }
 
 function readDraft(locale: Locale) {
@@ -97,11 +83,11 @@ function readDraft(locale: Locale) {
     if (
       data?.language === locale &&
       data.expires > Date.now() &&
-      ['automobile', 'digital'].includes(data.topic) &&
+      topics.includes(data.topic) &&
       ['name', 'email', 'message'].every((key) => typeof data.fields?.[key] === 'string')
     ) {
       return data as {
-        topic: Division;
+        topic: Topic;
         fields: { name: string; email: string; message: string };
         review: boolean;
       };
@@ -111,11 +97,11 @@ function readDraft(locale: Locale) {
   }
 }
 
-function DraftForm({ locale, division, recipient, vehicle }: Props) {
+function DraftForm({ locale, service, recipient }: Props) {
   const t = copy[locale];
   const id = useId();
   const [saved] = useState(() => readDraft(locale));
-  const [topic, setTopic] = useState<Division>(saved?.topic ?? division);
+  const [topic, setTopic] = useState<Topic>(saved?.topic ?? service ?? 'autre');
   const [fields, setFields] = useState(saved?.fields ?? { name: '', email: '', message: '' });
   const [reviewing, setReviewing] = useState(saved?.review ?? false);
 
@@ -155,20 +141,17 @@ function DraftForm({ locale, division, recipient, vehicle }: Props) {
     else if (returning.current) messageField.current?.focus();
   }, [reviewing]);
 
-  const car = topic === 'automobile' ? vehicle?.trim() : undefined;
-  const hint = topic === 'digital' ? t.hint.digital : car ? t.hint.vehicle(car) : t.hint.automobile;
-  const subject = `${t.subject[topic]}${car ? ` — ${car}` : ''} · ${fields.name.trim()}`;
-  const sep = locale === 'fr' ? ' : ' : ': ';
+  const hint = t.hint;
+  const topicName = topic === 'autre' ? t.other : services[locale][topic].title;
+  const subject = `${t.subject} — ${topicName} · ${fields.name.trim()}`;
+  const sep = locale === 'fr' ? ' : ' : ': ';
   const body = [
-    `${t.topic}${sep}${t.topics[topic]}`,
-    car ? `${t.vehicle}${sep}${car}` : null,
+    `${t.topic}${sep}${topicName}`,
     `${t.name}${sep}${fields.name.trim()}`,
     `${t.email}${sep}${fields.email.trim()}`,
     '',
     fields.message.trim(),
-  ]
-    .filter((line) => line !== null)
-    .join('\n');
+  ].join('\n');
   const base = `mailto:${encodeURIComponent(recipient).replace('%40', '@')}?subject=${encodeURIComponent(subject)}`;
   const full = `${base}&body=${encodeURIComponent(body)}`;
   const tooLong = full.length > MAX_MAILTO_LENGTH;
@@ -265,21 +248,24 @@ function DraftForm({ locale, division, recipient, vehicle }: Props) {
         {t.title}
       </h2>
       <p className={styles.note}>{t.note}</p>
-      <fieldset className={styles.topics}>
-        <legend className={styles.label}>{t.topic}</legend>
-        {(['automobile', 'digital'] as const).map((value) => (
-          <label className={styles.topic} key={value}>
-            <input
-              type="radio"
-              name="topic"
-              value={value}
-              checked={topic === value}
-              onChange={() => setTopic(value)}
-            />
-            <span>{t.topics[value]}</span>
-          </label>
-        ))}
-      </fieldset>
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor={`${id}-topic`}>
+          {t.topic}
+        </label>
+        <select
+          className={styles.input}
+          id={`${id}-topic`}
+          name="topic"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value as Topic)}
+        >
+          {topics.map((value) => (
+            <option key={value} value={value}>
+              {value === 'autre' ? t.other : services[locale][value].title}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className={styles.field}>
         <label className={styles.label} htmlFor={`${id}-name`}>
           {t.name} <span className={styles.required}>({t.required})</span>

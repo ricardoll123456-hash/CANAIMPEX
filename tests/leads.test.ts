@@ -1,23 +1,22 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {handleLead, processLead, type LeadDependencies, type Store} from '../lib/leads';
-import {contactSchema, quoteSchema} from '../lib/validation';
+import {contactSchema} from '../lib/validation';
 
 const ip = '203.0.113.42';
-const validQuote = {
+const validInquiry = {
   locale: 'en',
-  name: 'Test Buyer',
-  email: 'buyer@example.com',
-  vehicleType: 'suv',
-  quantity: '2',
-  destinationCountry: 'Ghana',
+  name: 'Test Client',
+  email: 'client@example.com',
+  company: 'Example Inc.',
+  message: 'We would like to connect our Odoo inventory to electronic shelf labels.',
   privacy: true,
   submissionId: 'ad010253-8531-498d-b90b-c463fc3cb46e',
 };
 const validContact = {
   locale: 'fr',
-  name: 'Test Buyer',
-  email: 'buyer@example.com',
-  message: 'Please discuss a vehicle export request with me.',
+  name: 'Test Client',
+  email: 'client@example.com',
+  message: 'Nous voulons former notre équipe à l’IA.',
   privacy: true,
   submissionId: 'a5bbfbd4-cb5f-4ef5-83db-bb95228b406a',
 };
@@ -44,29 +43,28 @@ function fixtures() {
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe('vehicle inquiry validation', () => {
-  it('accepts a consumer vehicle brief, coerces quantity, and defaults optional choices', () => {
-    const result = quoteSchema.parse(validQuote);
-    expect(result.quantity).toBe(2);
-    expect(result.company).toBe('');
-    expect(result.currency).toBe('CAD');
+describe('inquiry validation', () => {
+  it('accepts an inquiry and defaults optional fields', () => {
+    const result = contactSchema.parse(validInquiry);
+    expect(result.phone).toBe('');
     expect(result.marketingConsent).toBe(false);
   });
 
+  it('defaults to French when no language is given', () => {
+    const {locale, ...rest} = validContact;
+    void locale;
+    expect(contactSchema.parse(rest).locale).toBe('fr');
+  });
+
   it.each([
-    ['unknown vehicle category', {vehicleType: 'cocoa'}],
-    ['empty vehicle selection', {vehicleType: ''}],
-    ['zero vehicles', {quantity: 0}],
-    ['fractional quantity', {quantity: 1.5}],
-    ['unbounded quantity', {quantity: 1001}],
-    ['missing destination', {destinationCountry: ''}],
     ['invalid email', {email: 'not-an-email'}],
     ['missing privacy acknowledgement', {privacy: false}],
-    ['unsupported currency', {currency: 'XYZ'}],
+    ['short message', {message: 'short'}],
     ['oversized message', {message: 'x'.repeat(3001)}],
+    ['unknown language', {locale: 'de'}],
   ])('rejects %s before accessing services', async (_, change) => {
     const {deps} = fixtures();
-    const response = await processLead('quote', {...validQuote, ...change}, ip, deps);
+    const response = await processLead('contact', {...validInquiry, ...change}, ip, deps);
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ok: false, code: 'validation'});
     expect(deps.store.get).not.toHaveBeenCalled();
@@ -74,7 +72,7 @@ describe('vehicle inquiry validation', () => {
     expect(deps.send).not.toHaveBeenCalled();
   });
 
-  it('accepts a French contact inquiry without quote-specific fields', async () => {
+  it('accepts a French contact inquiry', async () => {
     expect(contactSchema.safeParse(validContact).success).toBe(true);
     const {deps} = fixtures();
     const response = await processLead('contact', validContact, ip, deps);
@@ -97,7 +95,7 @@ describe('vehicle inquiry validation', () => {
 
   it('rejects honeypot submissions without sending or consuming rate limits', async () => {
     const {deps} = fixtures();
-    const response = await processLead('quote', {...validQuote, website: 'https://spam.example'}, ip, deps);
+    const response = await processLead('contact', {...validInquiry, website: 'https://spam.example'}, ip, deps);
     expect(response).toMatchObject({status: 400, body: {ok: false, code: 'invalid'}});
     expect(deps.store.get).not.toHaveBeenCalled();
     expect(deps.limit).not.toHaveBeenCalled();
@@ -109,7 +107,7 @@ describe('rate limiting, idempotency, and provider acceptance', () => {
   it('rejects over-limit requests before a lock or mail delivery', async () => {
     const {deps} = fixtures();
     vi.mocked(deps.limit).mockResolvedValue(false);
-    const response = await processLead('quote', validQuote, ip, deps);
+    const response = await processLead('contact', validInquiry, ip, deps);
     expect(response).toMatchObject({status: 429, body: {ok: false, code: 'rate_limit'}});
     expect(response.body).not.toHaveProperty('reference');
     expect(deps.store.set).not.toHaveBeenCalled();
@@ -118,20 +116,20 @@ describe('rate limiting, idempotency, and provider acceptance', () => {
 
   it('hashes the rate-limit identity and retains no personal inquiry fields in Redis', async () => {
     const {deps, records} = fixtures();
-    await processLead('quote', validQuote, ip, deps);
+    await processLead('contact', validInquiry, ip, deps);
     const limiterIdentity = vi.mocked(deps.limit).mock.calls[0][0];
     expect(limiterIdentity).toMatch(/^[a-f0-9]{64}$/);
     const stored = JSON.stringify([...records.entries()]);
-    for (const value of [ip, validQuote.name, validQuote.email, validQuote.destinationCountry]) {
+    for (const value of [ip, validInquiry.name, validInquiry.email, validInquiry.message]) {
       expect(stored).not.toContain(value);
     }
   });
 
   it('returns the same accepted reference for retries without delivering twice', async () => {
     const {deps} = fixtures();
-    const first = await processLead('quote', validQuote, ip, deps);
+    const first = await processLead('contact', validInquiry, ip, deps);
     vi.mocked(deps.limit).mockResolvedValue(false);
-    const retry = await processLead('quote', validQuote, ip, deps);
+    const retry = await processLead('contact', validInquiry, ip, deps);
     expect(first.status).toBe(200);
     expect(retry).toEqual(first);
     expect(deps.send).toHaveBeenCalledTimes(1);
@@ -147,9 +145,9 @@ describe('rate limiting, idempotency, and provider acceptance', () => {
       notifyStarted();
       return new Promise<boolean>(resolve => { acknowledge = resolve; });
     });
-    const pending = processLead('quote', validQuote, ip, deps);
+    const pending = processLead('contact', validInquiry, ip, deps);
     await started;
-    const retry = await processLead('quote', validQuote, ip, deps);
+    const retry = await processLead('contact', validInquiry, ip, deps);
     expect(retry).toMatchObject({status: 409, body: {ok: false, code: 'pending'}});
     expect(retry.body).not.toHaveProperty('reference');
     expect(deps.send).toHaveBeenCalledTimes(1);
@@ -160,8 +158,8 @@ describe('rate limiting, idempotency, and provider acceptance', () => {
   it('uses an atomic lock for simultaneous submissions that both miss the initial cache', async () => {
     const {deps} = fixtures();
     const results = await Promise.all([
-      processLead('quote', validQuote, ip, deps),
-      processLead('quote', validQuote, ip, deps),
+      processLead('contact', validInquiry, ip, deps),
+      processLead('contact', validInquiry, ip, deps),
     ]);
     expect(results.map(result => result.status).sort()).toEqual([200, 409]);
     expect(deps.send).toHaveBeenCalledTimes(1);
@@ -170,11 +168,11 @@ describe('rate limiting, idempotency, and provider acceptance', () => {
   it('releases a rejected delivery for a retry and never reports a premature reference', async () => {
     const {deps, records} = fixtures();
     vi.mocked(deps.send).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-    const failed = await processLead('quote', validQuote, ip, deps);
+    const failed = await processLead('contact', validInquiry, ip, deps);
     expect(failed).toMatchObject({status: 502, body: {ok: false, code: 'delivery'}});
     expect(failed.body).not.toHaveProperty('reference');
     expect(records.size).toBe(0);
-    const retry = await processLead('quote', validQuote, ip, deps);
+    const retry = await processLead('contact', validInquiry, ip, deps);
     expect(retry.status).toBe(200);
     expect(deps.send).toHaveBeenCalledTimes(2);
   });
@@ -182,11 +180,11 @@ describe('rate limiting, idempotency, and provider acceptance', () => {
   it('handles a provider exception and allows recovery with the original submission', async () => {
     const {deps, records} = fixtures();
     vi.mocked(deps.send).mockRejectedValueOnce(new Error('Temporary provider outage')).mockResolvedValueOnce(true);
-    const failed = await processLead('quote', validQuote, ip, deps);
+    const failed = await processLead('contact', validInquiry, ip, deps);
     expect(failed).toMatchObject({status: 503, body: {ok: false, code: 'unavailable'}});
     expect(failed.body).not.toHaveProperty('reference');
     expect(records.size).toBe(0);
-    expect((await processLead('quote', validQuote, ip, deps)).status).toBe(200);
+    expect((await processLead('contact', validInquiry, ip, deps)).status).toBe(200);
   });
 
   it('preserves the emailed reference when Redis fails after mail acceptance and the client retries', async () => {
@@ -206,13 +204,13 @@ describe('rate limiting, idempotency, and provider acceptance', () => {
       }
       return normalSet(key, value, options);
     });
-    const failed = await processLead('quote', validQuote, ip, deps);
+    const failed = await processLead('contact', validInquiry, ip, deps);
     expect(failed).toMatchObject({status: 503, body: {ok: false}});
     expect(failed.body).not.toHaveProperty('reference');
     expect(delivered.size).toBe(1);
     expect(records.size).toBe(0);
 
-    const retry = await processLead('quote', validQuote, ip, deps);
+    const retry = await processLead('contact', validInquiry, ip, deps);
     expect(retry.status).toBe(200);
     expect(retry.body.reference).toBeTruthy();
     const originalEmail = [...delivered.values()][0];
@@ -220,13 +218,13 @@ describe('rate limiting, idempotency, and provider acceptance', () => {
     expect(originalEmail.text).toContain(`Reference: ${retry.body.reference}`);
     expect(delivered.size).toBe(1);
     expect(deps.send).toHaveBeenCalledTimes(2);
-    expect(await processLead('quote', validQuote, ip, deps)).toEqual(retry);
+    expect(await processLead('contact', validInquiry, ip, deps)).toEqual(retry);
     expect(deps.send).toHaveBeenCalledTimes(2);
   });
 });
 
 describe('public lead endpoint safeguards', () => {
-  const request = (body: unknown, headers: Record<string, string> = {}) => new Request('https://example.test/api/quote', {
+  const request = (body: unknown, headers: Record<string, string> = {}) => new Request('https://example.test/api/contact', {
     method: 'POST',
     headers: {'content-type': 'application/json', ...headers},
     body: JSON.stringify(body),
@@ -234,8 +232,8 @@ describe('public lead endpoint safeguards', () => {
 
   it('declines server delivery when the site prepares email drafts', async () => {
     vi.stubEnv('INQUIRY_DELIVERY_MODE', 'email');
-    for (const kind of ['quote', 'contact'] as const) {
-      const response = await handleLead(request(kind === 'quote' ? validQuote : validContact), kind);
+    for (const body of [validInquiry, validContact]) {
+      const response = await handleLead(request(body), 'contact');
       expect(response.status).toBe(409);
       expect(await response.json()).toEqual({ok: false, code: 'email_required'});
     }
@@ -243,13 +241,13 @@ describe('public lead endpoint safeguards', () => {
 
   it('fails closed when delivery services are not configured', async () => {
     vi.stubEnv('RESEND_API_KEY', '');
-    const response = await handleLead(request(validQuote), 'quote');
+    const response = await handleLead(request(validInquiry), 'contact');
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ok: false, code: 'unavailable'});
   });
 
   it('rejects a cross-origin browser submission', async () => {
-    const response = await handleLead(request(validQuote, {origin: 'https://untrusted.example'}), 'quote');
+    const response = await handleLead(request(validInquiry, {origin: 'https://untrusted.example'}), 'contact');
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ok: false, code: 'origin'});
   });
@@ -258,39 +256,38 @@ describe('public lead endpoint safeguards', () => {
     ['http://localhost:3010', 400, 'validation'],
     ['https://foreign.example', 403, 'origin'],
   ])('validates Origin %s against the public Host behind an internal server address', async (origin, status, code) => {
-    const response = await handleLead(new Request('http://0.0.0.0:3010/api/quote', {
+    const response = await handleLead(new Request('http://0.0.0.0:3010/api/contact', {
       method: 'POST',
       headers: {'content-type': 'application/json', host: 'localhost:3010', 'x-forwarded-proto': 'http', origin},
       body: '{}',
-    }), 'quote');
+    }), 'contact');
     expect(response.status).toBe(status);
     expect(await response.json()).toMatchObject({ok: false, code});
   });
 
   it('rejects oversized content regardless of content-length', async () => {
-    const response = await handleLead(request({...validQuote, message: 'x'.repeat(17000)}), 'quote');
+    const response = await handleLead(request({...validInquiry, message: 'x'.repeat(17000)}), 'contact');
     expect(response.status).toBe(413);
     expect(await response.json()).toEqual({ok: false, code: 'size'});
   });
 
   it('rejects malformed JSON with a controlled response', async () => {
-    const response = await handleLead(new Request('https://example.test/api/quote', {
+    const response = await handleLead(new Request('https://example.test/api/contact', {
       method: 'POST', headers: {'content-type': 'application/json'}, body: '{broken',
-    }), 'quote');
+    }), 'contact');
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ok: false, code: 'invalid'});
   });
 
   it('provides field-specific errors for an incomplete no-JavaScript form post', async () => {
-    const response = await handleLead(new Request('https://example.test/api/quote', {
+    const response = await handleLead(new Request('https://example.test/api/contact', {
       method: 'POST',
       headers: {'content-type': 'application/x-www-form-urlencoded'},
-      body: new URLSearchParams({name: validQuote.name, email: validQuote.email, locale: 'fr', privacy: 'on'}).toString(),
-    }), 'quote');
+      body: new URLSearchParams({name: validInquiry.name, email: validInquiry.email, locale: 'fr', privacy: 'on'}).toString(),
+    }), 'contact');
     const result = await response.json();
     expect(response.status).toBe(400);
     expect(result).toMatchObject({ok: false, code: 'validation'});
-    expect(result.fieldErrors).toHaveProperty('vehicleType');
-    expect(result.fieldErrors).toHaveProperty('destinationCountry');
+    expect(result.fieldErrors).toHaveProperty('message');
   });
 });

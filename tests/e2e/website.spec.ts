@@ -1,50 +1,94 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for (const locale of ['en', 'fr']) {
-  const base = locale === 'fr' ? '/fr' : '';
-  for (const path of ['', '/automobile', '/digital', '/contact', '/privacy', '/terms']) {
-    test(
-      locale + ' ' + (path || 'home') + ' loads with localized SEO and navigation',
-      async ({ page }) => {
-        const url = base + path || '/';
-        expect((await page.goto(url))?.status()).toBe(200);
-        await expect(page.locator('html')).toHaveAttribute('lang', locale);
-        await expect(page.locator('main h1')).toHaveCount(1);
-        const canonical = await page.locator('link[rel=canonical]').getAttribute('href');
-        expect(new URL(canonical!).pathname).toBe(url);
-        await expect(page.locator('header nav a')).toHaveCount(5);
-        await expect(page.locator('link[hreflang=fr]')).toHaveCount(1);
+// Most tests run with a stored refusal so the consent banner does not cover the page.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.title.startsWith('consent')) return;
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'cana-consent',
+      JSON.stringify({ v: 1, analytics: false, marketing: false, date: '', expires: Date.now() + 864e5 }),
+    ),
+  );
+});
+
+const pages = {
+  fr: ['/', '/services', '/a-propos', '/nous-joindre', '/conditions', '/confidentialite'],
+  en: ['/en', '/en/services', '/en/about', '/en/contact', '/en/terms', '/en/privacy'],
+};
+
+for (const [locale, paths] of Object.entries(pages)) {
+  for (const [index, url] of paths.entries()) {
+    test(`${locale} ${url} loads with localized SEO, navigation and no serious accessibility issue`, async ({
+      page,
+    }) => {
+      expect((await page.goto(url))?.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale + '-CA');
+      await expect(page.locator('main h1')).toHaveCount(1);
+      const canonical = await page.locator('link[rel=canonical]').getAttribute('href');
+      expect(new URL(canonical!).pathname).toBe(url);
+      for (const [lang, expected] of [
+        ['fr-CA', pages.fr[index]],
+        ['en-CA', pages.en[index]],
+        ['x-default', pages.fr[index]],
+      ]) {
+        const alternate = await page.locator(`link[hreflang="${lang}"]`).getAttribute('href');
+        expect(new URL(alternate!).pathname, lang).toBe(expected);
+      }
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og-(fr|en)\.jpg$/);
+      await expect(page.locator('header nav a')).toHaveCount(process.env.NEXT_PUBLIC_PORTAL_URL ? 6 : 5);
+      await expect(page.locator('header img[src="/brand/logo-reverse.svg"]')).toBeVisible();
+      for (const scheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: scheme });
         const results = await new AxeBuilder({ page }).analyze();
         expect(
-          results.violations
-            .filter((v) => ['serious', 'critical'].includes(v.impact || ''))
-            .map((v) => v.id),
+          results.violations.filter((v) => ['serious', 'critical'].includes(v.impact || '')).map((v) => v.id),
         ).toEqual([]);
-      },
-    );
+      }
+    });
   }
 }
 
-test('French digital inquiry can be reviewed and corrected without delivery', async ({ page }) => {
-  await page.goto('/fr');
+test('home presents the brand slogan, six services, the method and clear pricing', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveText('La techno des grands, à la taille des PME.');
+  await expect(page.locator('.services-grid > li')).toHaveCount(6);
+  await expect(page.locator('#methode .steps > li')).toHaveCount(3);
+  await expect(page.locator('#prix')).toContainText('Prix clair');
+  await expect(page.getByRole('link', { name: 'Parlons de votre projet' }).first()).toHaveAttribute('href', '/nous-joindre');
+  await page.goto('/en');
+  await expect(page.locator('h1')).toHaveText('Big-company tech, sized for small business.');
+});
+
+test('no retired vehicle-export content or price appears on any page', async ({ page }) => {
+  for (const url of [...pages.fr, ...pages.en]) {
+    await page.goto(url);
+    const text = (await page.locator('body').innerText()).toLowerCase();
+    for (const word of ['automobile', 'véhicule', 'vehicle', 'automotive', 'exportation', '$']) {
+      expect(text, `${url} contains ${word}`).not.toContain(word);
+    }
+  }
+});
+
+test('French inquiry can be reviewed and corrected without delivery', async ({ page }) => {
+  await page.goto('/services');
   const posts: string[] = [];
   await page.route('**/api/**', (route) => {
     if (route.request().method() === 'POST') posts.push(route.request().url());
     return route.abort();
   });
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('link', { name: 'Services numériques' }).click();
-  await page.getByRole('link', { name: 'Parlons de votre projet' }).click();
-  await expect(page.getByRole('radio', { name: 'Numérique' })).toBeChecked();
+  await page.locator('#magasin').getByRole('link', { name: 'Parler de ce service' }).click();
+  await expect(page.getByLabel('Sujet')).toHaveValue('magasin');
   await page.locator('[name=name]').fill('Test Client');
   await page.locator('[name=email]').fill('test@example.org');
-  await page.locator('[name=message]').fill('Automatiser le suivi de nos factures.');
+  await page.locator('[name=message]').fill('Brancher nos étiquettes électroniques à Odoo.');
   await page.getByRole('button', { name: 'Relire ma demande' }).click();
   const mailApp = page.getByRole('link', { name: 'Ouvrir ma messagerie' });
-  const draft = await mailApp.getAttribute('href');
-  expect(new URL(draft!).pathname).toBe('canaimpexgroup@gmail.com');
-  expect(new URL(draft!).searchParams.get('body')).toContain('Automatiser le suivi');
+  const draft = new URL((await mailApp.getAttribute('href'))!);
+  expect(draft.pathname).toBe('canaimpexgroup@gmail.com');
+  expect(draft.searchParams.get('subject')).toContain('Automatisation en magasin');
+  expect(draft.searchParams.get('body')).toContain('Brancher nos étiquettes');
   await page.getByRole('button', { name: 'Modifier ma demande' }).click();
   await expect(page.locator('[name=name]')).toHaveValue('Test Client');
   await page.locator('[name=message]').fill('a'.repeat(1900));
@@ -53,77 +97,100 @@ test('French digital inquiry can be reviewed and corrected without delivery', as
   await expect(page.getByText(/Votre message est long/)).toBeVisible();
   await page.getByRole('button', { name: 'Copier le texte' }).click();
   await expect(page.getByText('Texte copié')).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    await page.locator('textarea').inputValue(),
-  );
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator('textarea').inputValue());
   expect(posts).toEqual([]);
 });
 
-test('automobile selection survives a change of language', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('main a[href="/automobile"]').click();
-  await page.locator('a[href*="vehicle=suv"]').click();
-  await expect(page.getByRole('link', {name: 'canaimpexgroup@gmail.com'})).toHaveAttribute(
-    'href', 'mailto:canaimpexgroup@gmail.com',
+test('changing languages keeps the page, the chosen topic and the local draft', async ({ page }) => {
+  await page.goto('/en/contact?service=cyber');
+  await expect(page.getByRole('link', { name: 'canaimpexgroup@gmail.com' })).toHaveAttribute(
+    'href',
+    'mailto:canaimpexgroup@gmail.com',
   );
-  await page.getByRole('link', { name: 'Lire en français' }).click();
-  await expect(page.getByRole('radio', { name: 'Automobile' })).toBeChecked();
-  await expect(page.getByText(/Précisez vos attentes pour VUS/)).toBeVisible();
-  await page.locator('[name=name]').fill('Test Client');
-  await page.locator('[name=email]').fill('test@example.org');
-  await page.locator('[name=message]').fill('Je recherche un VUS.');
-  await page.getByRole('button', { name: 'Relire ma demande' }).click();
-  await expect(page.getByRole('link', { name: 'Ouvrir ma messagerie' })).toHaveAttribute(
-    'href', /^mailto:canaimpexgroup@gmail\.com\?subject=/,
-  );
-});
-
-test('mobile menu opens and navigates without horizontal overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/fr');
-  await page.getByRole('button', { name: 'Menu' }).press('Enter');
-  await expect(page.getByRole('navigation').getByText('Accueil')).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('navigation').getByText('Numérique').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Services numériques');
-  for (const path of ['/fr', '/fr/automobile', '/fr/digital', '/fr/contact', '/fr/terms']) {
-    await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-      true,
-    );
-  }
-});
-
-test('changing languages keeps the chosen topic and local draft', async ({ page }) => {
-  await page.goto('/digital');
-  await page.locator('header .pill').click();
-  await expect(page.getByRole('radio', { name: 'Digital' })).toBeChecked();
-  await page.getByRole('radio', { name: 'Automotive' }).check();
+  await expect(page.getByLabel('Topic')).toHaveValue('cyber');
+  await page.getByLabel('Topic').selectOption('formation');
   await page.locator('[name=name]').fill('Test Client');
   await page.locator('[name=email]').fill('test@example.org');
   await page.locator('[name=message]').fill('            ');
   await page.getByRole('button', { name: 'Review my request' }).click();
   await expect(page.locator('[name=message]')).toBeFocused();
-  await page.locator('[name=message]').fill('Request a vehicle inspection.');
+  await page.locator('[name=message]').fill('Train our team on AI tools.');
   await page.getByRole('link', { name: 'Lire en français' }).click();
-  await expect(page.getByRole('radio', { name: 'Automobile' })).toBeChecked();
-  await expect(page.locator('[name=message]')).toHaveValue('Request a vehicle inspection.');
+  await expect(page).toHaveURL(/\/nous-joindre\?service=cyber$/);
+  await expect(page.getByLabel('Sujet')).toHaveValue('formation');
+  await expect(page.locator('[name=message]')).toHaveValue('Train our team on AI tools.');
   expect(page.url()).not.toContain('example.org');
 });
 
-test('legacy journeys, public sitemap and missing paths', async ({ request }) => {
-  for (const [url, target] of [
-    ['/Products.html', '/automobile'],
-    ['/fr/about', '/fr'],
-    ['/fr/vehicles/suv', '/fr/contact?division=automobile&vehicle=suv'],
-    ['/quote?vehicle=van', '/contact?division=automobile&vehicle=van'],
-  ]) {
-    const response = await request.get(url);
-    expect(response.status()).toBe(200);
-    expect(response.url()).toContain(target);
+test('mobile menu opens and navigates without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).press('Enter');
+  await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByText('Services')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByText('À propos').click();
+  await expect(page).toHaveURL(/\/a-propos$/);
+  for (const path of [...pages.fr, ...pages.en]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
-  expect(await (await request.get('/sitemap.xml')).text()).toContain('/fr/digital');
+});
+
+test('former addresses redirect permanently; sitemap, robots and manifest are current', async ({ request }) => {
+  for (const [url, target] of [
+    ['/fr', '/'],
+    ['/fr/contact', '/nous-joindre'],
+    ['/fr/digital', '/services'],
+    ['/fr/automobile', '/'],
+    ['/fr/vehicles/suv', '/'],
+    ['/contact', '/en/contact'],
+    ['/privacy', '/en/privacy'],
+    ['/digital', '/en/services'],
+    ['/automobile', '/en'],
+    ['/vehicles/van', '/en'],
+    ['/quote', '/en'],
+    ['/Products.html', '/en'],
+    ['/studio', '/'],
+  ]) {
+    const response = await request.get(url, { maxRedirects: 0 });
+    expect(response.status(), url).toBe(308);
+    expect(new URL(response.headers().location, 'http://x').pathname, url).toBe(target);
+  }
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('/nous-joindre');
+  expect(sitemap).toContain('/en/privacy');
+  expect(sitemap).not.toMatch(/automobile|vehicle|digital/);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap:');
+  expect((await (await request.get('/manifest.webmanifest')).json()).icons.length).toBeGreaterThan(1);
   expect((await request.get('/unavailable')).status()).toBe(404);
+});
+
+test('consent banner loads nothing optional before a choice and can be reopened', async ({ page }) => {
+  const optional: string[] = [];
+  page.on('request', (request) => {
+    if (/_vercel\/(insights|speed-insights)|googletagmanager|google-analytics/.test(request.url())) optional.push(request.url());
+  });
+  await page.goto('/');
+  const banner = page.getByRole('region', { name: 'Vos choix de témoins' });
+  await expect(banner).toBeVisible();
+  for (const name of ['Tout accepter', 'Tout refuser', 'Personnaliser']) {
+    await expect(banner.getByRole('button', { name })).toBeVisible();
+  }
+  const results = await new AxeBuilder({ page }).include('.consent').analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await banner.getByRole('button', { name: 'Personnaliser' }).click();
+  await expect(banner.getByRole('checkbox', { name: /Mesure d’audience/ })).not.toBeChecked();
+  await banner.getByRole('button', { name: 'Enregistrer mes choix' }).click();
+  await expect(banner).toBeHidden();
+  const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('cana-consent')))!);
+  expect(stored).toMatchObject({ analytics: false, marketing: false });
+  expect(stored.expires - Date.now()).toBeGreaterThan(180 * 864e5);
+  await page.reload();
+  await expect(banner).toBeHidden();
+  expect(optional).toEqual([]);
+  await page.getByRole('button', { name: 'Gérer mes témoins' }).click();
+  await expect(banner).toBeVisible();
+  await expect(banner.getByRole('checkbox', { name: /Mesure d’audience/ })).toBeVisible();
 });

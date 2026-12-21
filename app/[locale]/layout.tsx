@@ -1,19 +1,44 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import '@fontsource-variable/manrope';
+import { preload } from 'react-dom';
+import '@/styles/fonts.css';
 import '@/styles/global.css';
-import { ContactLink, Header, Logo } from '@/components/Header';
-import { copy, href, siteUrl } from '@/lib/content';
+import { Header, Logo } from '@/components/Header';
+import { ConsentBanner, ManageConsent } from '@/components/Consent';
+import { Measurement } from '@/components/Measurement';
+import { structuredData } from '@/lib/structured-data';
+import { copy, href, portalUrl, siteUrl, type Locale } from '@/lib/content';
 
-export const metadata: Metadata = {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const name = copy[(await params).locale === 'en' ? 'en' : 'fr'].name;
+  const google = (process.env.NEXT_PUBLIC_GSC_VERIFICATION || '').trim();
+  return {
+    ...metadata,
+    title: { default: name, template: '%s | ' + name },
+    applicationName: name,
+    verification: google ? { google } : undefined,
+  };
+}
+
+const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Cana Impex Group inc.', template: '%s | Cana Impex Group inc.' },
-  icons: { icon: '/brand/group.png' },
+  icons: {
+    icon: [
+      { url: '/brand/favicon.svg', type: 'image/svg+xml' },
+      { url: '/brand/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: '/brand/apple-touch-icon.png',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#07162D',
+  colorScheme: 'light dark',
 };
 
 export function generateStaticParams() {
-  return [{ locale: 'en' }, { locale: 'fr' }];
+  return [{ locale: 'fr' }, { locale: 'en' }];
 }
 
 export default async function Layout({
@@ -25,9 +50,12 @@ export default async function Layout({
 }) {
   const { locale } = await params;
   if (locale !== 'fr' && locale !== 'en') notFound();
-  const t = copy[locale];
+  const t = copy[locale as Locale];
+  for (const font of ['manrope-latin-wght-normal', 'instrument-serif-latin-400-italic']) {
+    preload('/fonts/' + font + '.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  }
   return (
-    <html lang={locale}>
+    <html lang={locale === 'fr' ? 'fr-CA' : 'en-CA'}>
       <body>
         <a className="skip" href="#main">
           {t.skip}
@@ -35,21 +63,28 @@ export default async function Layout({
         <Header locale={locale} />
         <noscript>
           <style>
-            {
-              'main form,.toggle{display:none} @media(max-width:900px){.bar{flex-wrap:wrap;height:auto;padding:16px 0}header{position:relative;background:var(--night)}nav{display:flex;flex-wrap:wrap;width:100%}.mobile-contact{display:block}.inner{background:var(--paper);padding:0}}'
-            }
+            {'main form{display:none} .toggle{display:none!important} #nav{display:flex!important;flex-wrap:wrap;position:static}'}
           </style>
         </noscript>
         {children}
-        <footer>
+        <footer className="site-footer">
           <div className="wrap foot">
             <Logo locale={locale} />
-            <span>© {new Date().getFullYear()} Cana Impex Group inc.</span>
-            <Link href={href(locale, '/privacy')}>{t.privacy}</Link>
-            <Link href={href(locale, '/terms')}>{t.terms}</Link>
-            <ContactLink locale={locale} />
+            <p className="foot-line">
+              © {new Date().getFullYear()} {t.name} · {t.location}
+            </p>
+            <nav aria-label={t.footerNav}>
+              <Link href={href(locale, 'privacy')}>{t.privacy}</Link>
+              <Link href={href(locale, 'terms')}>{t.terms}</Link>
+              <Link href={href(locale, 'contact')}>{t.contact}</Link>
+              {portalUrl && <a href={portalUrl}>{t.portal}</a>}
+              <ManageConsent locale={locale} />
+            </nav>
           </div>
         </footer>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(locale) }} />
+        <ConsentBanner locale={locale} />
+        <Measurement />
       </body>
     </html>
   );
