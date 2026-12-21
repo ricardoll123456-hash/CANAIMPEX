@@ -5,6 +5,7 @@ import '@fontsource-variable/manrope';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@/styles/global.css';
 import { Header, Logo } from '@/components/Header';
+import { ConsentBanner, ManageConsent } from '@/components/Consent';
 import { copy, href, portalUrl, siteUrl, type Locale } from '@/lib/content';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -66,9 +67,11 @@ export default async function Layout({
               <Link href={href(locale, 'terms')}>{t.terms}</Link>
               <Link href={href(locale, 'contact')}>{t.contact}</Link>
               {portalUrl && <a href={portalUrl}>{t.portal}</a>}
+              <ManageConsent locale={locale} />
             </nav>
           </div>
         </footer>
+        <ConsentBanner locale={locale} />
       </body>
     </html>
   );

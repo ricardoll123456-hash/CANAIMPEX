@@ -1,6 +1,17 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+// Most tests run with a stored refusal so the consent banner does not cover the page.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.title.startsWith('consent')) return;
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'cana-consent',
+      JSON.stringify({ v: 1, analytics: false, marketing: false, date: '', expires: Date.now() + 864e5 }),
+    ),
+  );
+});
+
 const pages = {
   fr: ['/', '/services', '/a-propos', '/nous-joindre', '/conditions', '/confidentialite'],
   en: ['/en', '/en/services', '/en/about', '/en/contact', '/en/terms', '/en/privacy'],
@@ -154,4 +165,32 @@ test('former addresses redirect permanently; sitemap, robots and manifest are cu
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap:');
   expect((await (await request.get('/manifest.webmanifest')).json()).icons.length).toBeGreaterThan(1);
   expect((await request.get('/unavailable')).status()).toBe(404);
+});
+
+test('consent banner loads nothing optional before a choice and can be reopened', async ({ page }) => {
+  const optional: string[] = [];
+  page.on('request', (request) => {
+    if (/_vercel\/(insights|speed-insights)|googletagmanager|google-analytics/.test(request.url())) optional.push(request.url());
+  });
+  await page.goto('/');
+  const banner = page.getByRole('region', { name: 'Vos choix de témoins' });
+  await expect(banner).toBeVisible();
+  for (const name of ['Tout accepter', 'Tout refuser', 'Personnaliser']) {
+    await expect(banner.getByRole('button', { name })).toBeVisible();
+  }
+  const results = await new AxeBuilder({ page }).include('.consent').analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await banner.getByRole('button', { name: 'Personnaliser' }).click();
+  await expect(banner.getByRole('checkbox', { name: /Mesure d’audience/ })).not.toBeChecked();
+  await banner.getByRole('button', { name: 'Enregistrer mes choix' }).click();
+  await expect(banner).toBeHidden();
+  const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('cana-consent')))!);
+  expect(stored).toMatchObject({ analytics: false, marketing: false });
+  expect(stored.expires - Date.now()).toBeGreaterThan(180 * 864e5);
+  await page.reload();
+  await expect(banner).toBeHidden();
+  expect(optional).toEqual([]);
+  await page.getByRole('button', { name: 'Gérer mes témoins' }).click();
+  await expect(banner).toBeVisible();
+  await expect(banner.getByRole('checkbox', { name: /Mesure d’audience/ })).toBeVisible();
 });
