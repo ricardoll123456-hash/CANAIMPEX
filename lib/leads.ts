@@ -21,7 +21,7 @@ export async function processLead(kind:LeadKind,input:unknown,ip:string,deps:Lea
  if(!locked)return {status:409,body:{ok:false,code:'pending'}};
  try{
  const lines=Object.entries(data).map(([name,value])=>`${name}: ${String(value)}`).join('\n');
- const accepted=await deps.send({subject:`Cana Impex — ${kind==='quote'?'Vehicle export request':'Contact inquiry'} — ${reference}`,text:`Reference: ${reference}\n\n${lines}\n\nSource page: ${sourcePage||'direct'}\n\nMarketing consent is separate from this commercial inquiry.`,replyTo:lead.email},key);
+ const accepted=await deps.send({subject:`Cana Impex — Contact inquiry — ${reference}`,text:`Reference: ${reference}\n\n${lines}\n\nSource page: ${sourcePage||'direct'}\n\nMarketing consent is separate from this commercial inquiry.`,replyTo:lead.email},key);
  if(!accepted){await deps.store.del(key);return {status:502,body:{ok:false,code:'delivery'}};}
  await deps.store.set(key,{status:'sent',reference},{ex:86400});
  return {status:200,body:{ok:true,reference}};
@@ -37,5 +37,5 @@ export async function handleLead(request:Request,kind:LeadKind){
  const parsed=schemaFor(kind).safeParse(input);if(!parsed.success)return Response.json({ok:false,code:'validation',fieldErrors:parsed.error.flatten().fieldErrors},{status:400});
  if(process.env.INQUIRY_DELIVERY_MODE==='email')return Response.json({ok:false,code:'email_required'},{status:409,headers:{'Cache-Control':'no-store'}});
  const deps=dependencies();if(!deps)return Response.json({ok:false,code:'unavailable'},{status:503});
- try{const result=await processLead(kind,parsed.data,request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')||'unknown',deps);if(form&&result.body.ok){const url=new URL(parsed.data.locale==='fr'?'/fr/request-received':'/request-received',publicUrl.origin);url.searchParams.set('reference',result.body.reference!);return Response.redirect(url,303);}return Response.json(result.body,{status:result.status,headers:{'Cache-Control':'no-store'}});}catch{return Response.json({ok:false,code:'unavailable'},{status:503});}
+ try{const result=await processLead(kind,parsed.data,request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')||'unknown',deps);if(form&&result.body.ok){const url=new URL(parsed.data.locale==='fr'?'/demande-recue':'/en/request-received',publicUrl.origin);url.searchParams.set('reference',result.body.reference!);return Response.redirect(url,303);}return Response.json(result.body,{status:result.status,headers:{'Cache-Control':'no-store'}});}catch{return Response.json({ok:false,code:'unavailable'},{status:503});}
 }

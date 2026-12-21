@@ -1,27 +1,88 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight, CarFront, Layers, MapPin } from 'lucide-react';
-import { copy, href, vehicles, type Locale } from '@/lib/content';
-import { divisions } from '@/lib/divisions';
+import {
+  ArrowUpRight,
+  Blocks,
+  Check,
+  GraduationCap,
+  Mail,
+  MapPin,
+  Megaphone,
+  MessagesSquare,
+  ScanBarcode,
+  ShieldCheck,
+  type LucideIcon,
+} from 'lucide-react';
+import {
+  copy,
+  email,
+  href,
+  serviceIds,
+  services,
+  testimonial,
+  type Locale,
+  type ServiceId,
+} from '@/lib/content';
+import type { LegalPage } from '@/lib/legal';
+import { ProjectForm } from '@/components/ProjectForm';
 
 type Language = { locale: Locale };
-type Division = 'automobile' | 'digital';
+const stroke = 1.75;
 
-export type PageContent = {
-  seoDescription?: string;
-  eyebrow: string;
-  title: string;
-  lead: string;
-  sections: { heading: string; body: string; items: string[] }[];
+const icons: Record<ServiceId, LucideIcon> = {
+  odoo: Blocks,
+  ia: MessagesSquare,
+  formation: GraduationCap,
+  cyber: ShieldCheck,
+  magasin: ScanBarcode,
+  marketing: Megaphone,
 };
+
+/** Pill button with the brand arrow. */
+export function Pill({
+  to,
+  children,
+  variant = 'primary',
+}: {
+  to: string;
+  children: React.ReactNode;
+  variant?: 'primary' | 'ghost' | 'light';
+}) {
+  return (
+    <Link className={'pill ' + variant} href={to}>
+      {children}
+      <ArrowUpRight size={18} strokeWidth={stroke} aria-hidden="true" />
+    </Link>
+  );
+}
+
+function Heading({
+  level = 2,
+  text,
+  accent,
+  id,
+}: {
+  level?: 1 | 2;
+  text: string;
+  accent: string;
+  id?: string;
+}) {
+  const Tag = level === 1 ? 'h1' : 'h2';
+  return (
+    <Tag id={id}>
+      {text} <em>{accent}</em>
+    </Tag>
+  );
+}
 
 export function Home({ locale }: Language) {
   const t = copy[locale];
+  const quote = testimonial[locale];
   return (
     <main id="main">
       <section className="hero">
         <Image
-          className="skyline"
+          className="hero-photo"
           src="/images/montreal.webp"
           alt=""
           fill
@@ -29,125 +90,280 @@ export function Home({ locale }: Language) {
           sizes="100vw"
           unoptimized
         />
-        <div className="wrap intro">
+        <div className="wrap hero-text">
           <h1>
-            {t.headline}
-            <br />
-            <em>{t.accent}</em>
+            {t.slogan} <em>{t.sloganAccent}</em>
           </h1>
-          <p>{t.lead}</p>
-          <a className="pill blue" href="#services">
-            {t.discover}
-            <ArrowDown size={18} />
-          </a>
-          <span className="location">
-            <MapPin size={15} />
-            Montréal, Canada
-          </span>
+          <p className="hero-lead">{t.lead}</p>
+          <div className="buttons">
+            <Pill to={href(locale, 'contact')}>{t.talk}</Pill>
+            <Pill to={href(locale, 'home', 'prix')} variant="light">
+              {t.seePlans}
+            </Pill>
+          </div>
+          <p className="hero-support">
+            <MapPin size={16} strokeWidth={stroke} aria-hidden="true" />
+            {t.location} · {t.support}
+          </p>
         </div>
       </section>
-      <section id="services" className="wrap choices" aria-label="Services">
-        {(['automobile', 'digital'] as const).map((kind) => (
-          <Link key={kind} className="choice" href={href(locale, '/' + kind)}>
-            <Image
-              src={'/images/' + kind + '.webp'}
-              fill
-              alt=""
-              sizes="(max-width: 720px) 97vw, 46vw"
-              unoptimized
-            />
-            <div className="choice-top">
-              {kind === 'automobile' ? <CarFront /> : <Layers />}
-              <span className="circle">
-                <ArrowUpRight />
-              </span>
+
+      <section className="section" aria-labelledby="services-title">
+        <div className="wrap">
+          <span className="label">{t.servicesLabel}</span>
+          <Heading id="services-title" text={t.servicesTitle} accent={t.servicesAccent} />
+          <p className="section-lead">{t.servicesLead}</p>
+          <ul className="cards services-grid">
+            {serviceIds.map((id) => {
+              const Icon = icons[id];
+              const service = services[locale][id];
+              return (
+                <li className="card" key={id}>
+                  <Icon size={28} strokeWidth={stroke} aria-hidden="true" className="card-icon" />
+                  <h3>{service.title}</h3>
+                  <p>{service.summary}</p>
+                  <Link className="card-link" href={href(locale, 'services', id)}>
+                    {t.learnMore}
+                    <span className="visually-hidden">{(locale === 'fr' ? '\u00a0: ' : ': ') + service.title}</span>
+                    <ArrowUpRight size={16} strokeWidth={stroke} aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section tinted" id="methode" aria-labelledby="method-title">
+        <div className="wrap">
+          <span className="label">{t.methodLabel}</span>
+          <Heading id="method-title" text={t.methodTitle} accent={t.methodAccent} />
+          <ol className="steps">
+            {t.steps.map((step, index) => (
+              <li key={step.title}>
+                <span className="step-number" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section" id="prix" aria-labelledby="price-title">
+        <div className="wrap price">
+          <div>
+            <span className="label">{t.priceLabel}</span>
+            <Heading id="price-title" text={t.priceTitle} accent={t.priceAccent} />
+            <p className="section-lead">{t.priceLead}</p>
+            <div className="buttons">
+              <Pill to={href(locale, 'contact')}>{t.priceCta}</Pill>
+              <Link className="text-link" href={href(locale, 'terms')}>
+                {t.readTerms}
+              </Link>
             </div>
-            <h2>{divisions[locale][kind].title}</h2>
-          </Link>
-        ))}
-      </section>
-      <section className="wrap group" id="group">
-        <div>
-          <span className="label">{t.group}</span>
-          <h2>{t.about}</h2>
-          <p>{t.text}</p>
-          <Link className="pill blue" href={href(locale, '/contact')}>
-            {t.project}
-            <ArrowUpRight size={18} />
-          </Link>
+          </div>
+          <ul className="card checklist">
+            {t.pricePoints.map((point) => (
+              <li key={point}>
+                <Check size={20} strokeWidth={stroke} aria-hidden="true" />
+                {point}
+              </li>
+            ))}
+          </ul>
         </div>
-        <Image src="/images/collaboration.webp" alt="" width={1200} height={800} unoptimized />
       </section>
+
+      {/* Testimonial slot: rendered only once a real client agrees to be quoted. */}
+      {quote && (
+        <section className="section tinted" aria-label={locale === 'fr' ? 'Témoignage' : 'Testimonial'}>
+          <figure className="wrap testimonial">
+            <blockquote>{quote.quote}</blockquote>
+            <figcaption>{quote.author}</figcaption>
+          </figure>
+        </section>
+      )}
+
+      <CallToAction locale={locale} />
     </main>
   );
 }
 
-export function Services({ locale, kind }: Language & { kind: Division }) {
+export function CallToAction({ locale }: Language) {
   const t = copy[locale];
-  const service = divisions[locale][kind];
-  const alternative = kind === 'automobile' ? 'digital' : 'automobile';
-  const contact = href(locale, '/contact') + '?division=' + kind;
+  return (
+    <section className="cta" aria-labelledby="cta-title">
+      <div className="wrap cta-inner">
+        <Heading id="cta-title" text={t.ctaTitle} accent={t.ctaAccent} />
+        <p>{t.ctaLead}</p>
+        <Pill to={href(locale, 'contact')}>{t.talk}</Pill>
+      </div>
+    </section>
+  );
+}
+
+function PageHead({ title, accent, lead }: { title: string; accent?: string; lead: string }) {
+  return (
+    <section className="page-head">
+      <div className="wrap">
+        {accent ? <Heading level={1} text={title} accent={accent} /> : <h1>{title}</h1>}
+        <p>{lead}</p>
+      </div>
+    </section>
+  );
+}
+
+export function ServicesPage({ locale }: Language) {
+  const t = copy[locale];
   return (
     <main id="main">
-      <section className="banner">
-        <Image src={'/images/' + kind + '.webp'} alt="" fill priority sizes="100vw" unoptimized />
-        <div className="wrap">
-          <h1>{service.title}</h1>
-          <p>{service.intro}</p>
-          <Link className="pill blue" href={contact}>
-            {kind === 'automobile' ? t.quote : t.project}
-            <ArrowUpRight size={18} />
-          </Link>
+      <PageHead title={t.servicesPageTitle} lead={t.servicesPageLead} />
+      <div className="wrap service-list">
+        {serviceIds.map((id) => {
+          const Icon = icons[id];
+          const service = services[locale][id];
+          return (
+            <section className="card service-block" id={id} key={id} aria-labelledby={id + '-title'}>
+              <div>
+                <Icon size={32} strokeWidth={stroke} aria-hidden="true" className="card-icon" />
+                <h2 id={id + '-title'}>{service.title}</h2>
+                <p>{service.intro}</p>
+                <p className="benefit">{service.benefit}</p>
+              </div>
+              <div>
+                <h3>{t.includes}</h3>
+                <ul className="checklist plain">
+                  {service.includes.map((item) => (
+                    <li key={item}>
+                      <Check size={20} strokeWidth={stroke} aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <Pill to={href(locale, 'contact') + '?service=' + id} variant="ghost">
+                  {t.askAbout}
+                </Pill>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+      <CallToAction locale={locale} />
+    </main>
+  );
+}
+
+export function About({ locale }: Language) {
+  const t = copy[locale];
+  return (
+    <main id="main">
+      <PageHead title={t.aboutTitle} accent={t.aboutAccent} lead={t.aboutLead} />
+      <section className="section">
+        <div className="wrap about-grid">
+          <div className="card">
+            <span className="label">{t.missionLabel}</span>
+            <p className="statement">{t.mission}</p>
+          </div>
+          <div className="card">
+            <span className="label">{t.promiseLabel}</span>
+            <p className="statement">{t.promise}</p>
+          </div>
+          <div className="card wide">
+            <span className="label">{t.forLabel}</span>
+            <p>{t.forText}</p>
+          </div>
         </div>
       </section>
-      <div className="wrap">
-        <div className="offers">
-          {service.services.map((item) => (
-            <section key={item.title}>
-              <h2>{item.title}</h2>
-              <p>{item.body}</p>
-            </section>
-          ))}
-        </div>
-        {kind === 'automobile' && (
-          <section className="types">
-            <h2>{t.choose}</h2>
-            {vehicles.map((vehicle) => (
-              <Link key={vehicle.slug} href={contact + '&vehicle=' + vehicle.slug}>
-                {vehicle.name[locale]} <ArrowUpRight size={20} />
-              </Link>
+      <section className="section tinted" aria-labelledby="values-title">
+        <div className="wrap">
+          <span className="label" id="values-title">
+            {t.valuesLabel}
+          </span>
+          <ul className="cards values">
+            {t.values.map((value) => (
+              <li className="card" key={value.title}>
+                <h2>{value.title}</h2>
+                <p>{value.body}</p>
+              </li>
             ))}
-          </section>
-        )}
-        <Link className="other" href={href(locale, '/' + alternative)}>
-          <span className="label">{t.other}</span>
-          {divisions[locale][alternative].title}
-          <ArrowUpRight />
-        </Link>
+          </ul>
+        </div>
+      </section>
+      <CallToAction locale={locale} />
+    </main>
+  );
+}
+
+export function Contact({ locale, service }: Language & { service?: ServiceId }) {
+  const t = copy[locale];
+  return (
+    <main id="main">
+      <PageHead title={t.contactTitle} accent={t.contactAccent} lead={t.contactLead} />
+      <div className="wrap contact">
+        <aside className="contact-details" aria-label={t.contact}>
+          <div className="card">
+            <h2>
+              <Mail size={20} strokeWidth={stroke} aria-hidden="true" />
+              {t.emailLabel}
+            </h2>
+            <a className="contact-email" href={'mailto:' + email}>
+              {email}
+            </a>
+          </div>
+          <div className="card">
+            <h2>
+              <MapPin size={20} strokeWidth={stroke} aria-hidden="true" />
+              {t.whereLabel}
+            </h2>
+            <p>{t.location}</p>
+          </div>
+        </aside>
+        <ProjectForm key={service || 'general'} locale={locale} service={service} recipient={email} />
       </div>
     </main>
   );
 }
 
-export function Legal({ locale, privacy }: Language & { privacy: boolean }) {
+export function Legal({ locale, page }: Language & { page: LegalPage }) {
   const t = copy[locale];
-  const fr = locale === 'fr';
-  const text = privacy
-    ? fr
-      ? 'Le formulaire prépare un courriel dans votre navigateur. Vous choisissez de l’envoyer avec votre messagerie. Cana Impex Group inc. utilise les renseignements que vous envoyez pour répondre à votre demande. Pour toute question concernant vos renseignements, vous pouvez nous écrire.'
-      : 'The form prepares a draft in your browser. You choose whether to send it through your email app. Cana Impex Group Inc. uses the details you send to respond to your request. Contact us with any questions about your information.'
-    : fr
-      ? 'Les photos illustrent nos services. Les disponibilités, les prix, les délais et les modalités de chaque projet sont à confirmer par écrit. Une demande de renseignements ne constitue pas une commande.'
-      : 'The photographs illustrate our services. Availability, pricing, timing and terms for each project require written confirmation. An inquiry does not place an order.';
   return (
-    <main id="main" className="inner">
+    <main id="main">
+      <PageHead title={page.title} lead={page.lead} />
       <div className="wrap reading">
-        <h1>{privacy ? t.privacy : t.terms}</h1>
-        <p>{text}</p>
-        <Link className="pill blue" href={href(locale, '/contact')}>
-          {t.contact}
-          <ArrowUpRight size={18} />
-        </Link>
+        <div className="notice" role="note">
+          <strong>{t.template}</strong>
+          <p>{t.templateNote}</p>
+        </div>
+        <p className="updated">{t.updated}</p>
+        {page.sections.map((section) => (
+          <section key={section.heading}>
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {section.items && (
+              <ul>
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+export function Received({ locale, reference }: Language & { reference?: string }) {
+  const t = copy[locale];
+  return (
+    <main id="main">
+      <PageHead title={t.receivedTitle} lead={reference ? t.reference + ' · ' + reference : ''} />
+      <div className="wrap reading">
+        <Pill to={href(locale)}>{t.home}</Pill>
       </div>
     </main>
   );
