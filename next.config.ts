@@ -39,13 +39,17 @@ const redirects: [string, string][] = [
   ['/studio/:path*', '/'],
 ];
 
+// Google Analytics hosts are allowed only when NEXT_PUBLIC_GA_ID is set; the script itself loads after consent.
+const ga = process.env.NEXT_PUBLIC_GA_ID?.trim()
+  ? { script: ' https://www.googletagmanager.com', connect: ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com', img: ' https://*.google-analytics.com https://www.googletagmanager.com' }
+  : { script: '', connect: '', img: '' };
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline'" + ga.script,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob:" + ga.img,
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self'" + ga.connect,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

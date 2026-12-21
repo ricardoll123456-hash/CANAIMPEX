@@ -6,6 +6,7 @@ import '@fontsource/instrument-serif/400-italic.css';
 import '@/styles/global.css';
 import { Header, Logo } from '@/components/Header';
 import { ConsentBanner, ManageConsent } from '@/components/Consent';
+import { Measurement } from '@/components/Measurement';
 import { copy, href, portalUrl, siteUrl, type Locale } from '@/lib/content';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -72,6 +73,7 @@ export default async function Layout({
           </div>
         </footer>
         <ConsentBanner locale={locale} />
+        <Measurement />
       </body>
     </html>
   );
