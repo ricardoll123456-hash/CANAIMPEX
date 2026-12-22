@@ -46,6 +46,23 @@ export function ConsentBanner({ locale }: { locale: Locale }) {
   const [choice, setChoice] = useState<Consent>({ analytics: false, marketing: false });
   const heading = useRef<HTMLHeadingElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const banner = useRef<HTMLElement>(null);
+
+  // While the banner is shown, the page gets as much room at its end as the banner is tall, so every button and
+  // link (the footer's client portal included) can be scrolled above it instead of staying covered.
+  useEffect(() => {
+    const element = banner.current;
+    if (!open || !element) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--consent-space', element.getBoundingClientRect().height + 16 + 'px');
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--consent-space');
+    };
+  }, [open]);
 
   useEffect(() => {
     const saved = readConsent();
@@ -74,7 +91,7 @@ export function ConsentBanner({ locale }: { locale: Locale }) {
 
   if (!open) return null;
   return (
-    <section className="consent" role="region" aria-labelledby={id + '-title'}>
+    <section ref={banner} className="consent" role="region" aria-labelledby={id + '-title'}>
       <div className="consent-inner">
         <h2 id={id + '-title'} ref={heading} tabIndex={-1}>
           {t.title}
