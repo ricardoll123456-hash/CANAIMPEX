@@ -13,6 +13,10 @@ Utiliser Node.js 24, puis `npm ci` et `npm run dev`.
 
 Le formulaire prépare un courriel à `info@canaimpex.com`. Le visiteur peut le relire et le copier avant de l’envoyer avec sa messagerie. `NEXT_PUBLIC_SITE_URL` définit l’origine canonique. Les anciennes adresses sont redirigées dans `next.config.ts` (voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
+## Dev Factory
+
+L’usine de développement est branchée en sous-module privé `.devfactory` (dépôt `devfactory-cana`, branche `canaimpex`). Après un clonage : `git submodule update --init`, puis `bash .devfactory/bootstrap.sh` installe les commandes `factory-*` dans `.claude/commands/`, les skills dans `.claude/skills/` et le dossier de travail `.factory/`. Le site ne dépend pas de `.devfactory` : la CI GitHub et Vercel se construisent sans lui.
+
 ## Livraison
 
 Vérifier `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` et `npm run test:e2e` avant la pull request vers `main`. Vercel prépare un aperçu de branche ; le propriétaire valide l’aperçu puis fusionne.
