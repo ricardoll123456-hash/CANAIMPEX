@@ -1,0 +1,4 @@
+[submodule ".devfactory"]
+	path = .devfactory
+	url = https://github.com/ricardoll123456-hash/devfactory-cana.git
+	branch = canaimpex
