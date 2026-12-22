@@ -75,6 +75,8 @@ html {
 }
 body {
   margin: 0;
+  /* Room under the page for the consent banner while it is shown, so it never hides the end of the page. */
+  padding-bottom: var(--consent-space, 0px);
   background: var(--bg);
   color: var(--text);
   font-family: var(--cig-sans);
@@ -843,6 +845,10 @@ img {
   }
   .toggle {
     display: flex;
+  }
+  /* The open menu sits above the consent banner until it closes; the banner stays visible below it. */
+  .site-header.open {
+    z-index: 50;
   }
   .open nav {
     position: absolute;

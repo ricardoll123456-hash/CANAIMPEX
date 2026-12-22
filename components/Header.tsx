@@ -24,8 +24,16 @@ export function currentPage(pathname: string, locale: Locale): PageKey {
 export function Header({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLElement>(null);
+  const header = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (open) menu.current?.querySelector('a')?.focus();
+    if (!open) return;
+    menu.current?.querySelector('a')?.focus();
+    // A tap outside the header closes the menu. Focus cannot tell us: Safari does not focus a tapped link.
+    function outside(event: PointerEvent) {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
   const pathname = usePathname();
   const page = currentPage(pathname, locale);
@@ -39,9 +47,14 @@ export function Header({ locale }: { locale: Locale }) {
   ];
   return (
     <header
+      ref={header}
       className={open ? 'site-header open' : 'site-header'}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        // Close only when focus moves to another element outside the menu (e.g. Tab). Safari (iPhone) does not
+        // focus a tapped link: focus leaves for nowhere (relatedTarget null) on touch-down, and closing then
+        // would hide the link before its click, so the tap did nothing.
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setOpen(false);
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
