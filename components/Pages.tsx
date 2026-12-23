@@ -26,6 +26,8 @@ import {
 import { photos, servicePhotos, workPhotos, type Photo } from '@/lib/images';
 import type { LegalPage } from '@/lib/legal';
 import { ProjectForm } from '@/components/ProjectForm';
+import { ServicesScene } from '@/components/ServicesScene';
+import sceneStyles from '@/components/ServicesScene.module.css';
 
 type Language = { locale: Locale };
 const stroke = 1.75;
@@ -139,16 +141,23 @@ export function Home({ locale }: Language) {
           <span className="label">{t.servicesLabel}</span>
           <Heading id="services-title" text={t.servicesTitle} accent={t.servicesAccent} />
           <p className="section-lead">{t.servicesLead}</p>
-          <ul className="cards services-grid">
-            {serviceIds.map((id) => {
+        </div>
+        <ServicesScene key={locale}>
+          <ul className={'services-grid ' + sceneStyles.list}>
+            {serviceIds.map((id, index) => {
               const Icon = icons[id];
               const service = services[locale][id];
               return (
-                <li className="card" key={id}>
-                  <Icon size={28} strokeWidth={stroke} aria-hidden="true" className="card-icon" />
+                <li
+                  className={sceneStyles.item}
+                  key={id}
+                  data-active={index === 0 ? '' : undefined}
+                  style={{ '--i': index } as React.CSSProperties}
+                >
+                  <Icon size={28} strokeWidth={stroke} aria-hidden="true" className={sceneStyles.icon} />
                   <h3>{service.title}</h3>
                   <p>{service.summary}</p>
-                  <Link className="card-link" href={href(locale, 'services', id)}>
+                  <Link className={sceneStyles.link} href={href(locale, 'services', id)}>
                     {t.learnMore}
                     <span className="visually-hidden">{(locale === 'fr' ? '\u00a0: ' : ': ') + service.title}</span>
                     <ArrowUpRight size={16} strokeWidth={stroke} aria-hidden="true" />
@@ -157,6 +166,8 @@ export function Home({ locale }: Language) {
               );
             })}
           </ul>
+        </ServicesScene>
+        <div className="wrap">
           <ul className="photo-strip">
             {workPhotos.map((photo) => (
               <li key={photo.src}>

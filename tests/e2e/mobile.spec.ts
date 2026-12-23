@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { holdDownload } from './scene';
 
 // Runs on the phone projects only (WebKit iPhone 14 and Chromium Pixel 7, see playwright.config.ts).
 // The client portal link is built in only when NEXT_PUBLIC_PORTAL_URL is set at build time (CI sets it).
@@ -102,3 +103,24 @@ for (const [locale, t] of Object.entries(locales)) {
     await expect(page).toHaveURL(portal);
   });
 }
+
+test('the services scroll under the 3D scene on a phone, without blocking the page or widening it', async ({ page }) => {
+  await storeRefusal(page);
+  await holdDownload(page);
+  await page.goto('/');
+  const scene = page.locator('[data-services-scene]');
+  const items = scene.locator('li');
+  for (const index of [0, 3, 5]) {
+    await items.nth(index).evaluate((item) => {
+      const view = document.querySelector('[data-services-scene] [aria-hidden]')!;
+      const top = item.getBoundingClientRect().top + scrollY - 72 - view.getBoundingClientRect().height;
+      scrollTo({ top, behavior: 'instant' });
+    });
+    await expect(items.nth(index)).toHaveAttribute('data-active', '');
+    await expect(items.nth(index).getByRole('link')).toBeInViewport();
+  }
+  await items.nth(5).getByRole('link').tap();
+  await expect(page).toHaveURL(/\/services#marketing$/);
+  await page.goBack();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
