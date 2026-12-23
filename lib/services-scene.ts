@@ -21,7 +21,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { serviceIds } from '@/lib/content';
+import { serviceIds, type ServiceId } from '@/lib/content';
 import { builders, createMark, createPalette } from '@/lib/services-objects';
 
 export type ServicesScene = {
@@ -33,6 +33,9 @@ export type ServicesScene = {
   pick: (clientX: number, clientY: number) => number;
   dispose: () => void;
 };
+
+/** Lets the page scroll and paint between two steps of the setup. */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 const count = serviceIds.length;
 const step = (Math.PI * 2) / count;
@@ -54,6 +57,8 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
 
+  await breathe();
+
   const scene = new Scene();
   const room = new RoomEnvironment();
   const pmrem = new PMREMGenerator(renderer);
@@ -62,6 +67,7 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
   scene.environmentIntensity = 0.52;
   room.dispose();
   pmrem.dispose();
+  await breathe();
 
   const key = new DirectionalLight('#ffffff', 2.1);
   key.position.set(-4.5, 8, 5.5);
@@ -102,7 +108,7 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
   const hitGeometry = new SphereGeometry(0.95, 10, 8);
   const hitMaterial = new MeshBasicMaterial({ visible: false });
 
-  const items = serviceIds.map((id, index) => {
+  const createItem = (id: ServiceId, index: number) => {
     const angle = index * step;
     // Link to the centre and pad: fixed to the turntable.
     const arm = new Group();
@@ -124,7 +130,12 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
     group.add(hit);
     scene.add(group);
     return { angle, light, beads, start, end, group, animate, hit, focus: 0 };
-  });
+  };
+  const items: ReturnType<typeof createItem>[] = [];
+  for (const [index, id] of serviceIds.entries()) {
+    items.push(createItem(id, index));
+    await breathe();
+  }
 
   // Pose, eased towards its target on every frame.
   let current = active;
