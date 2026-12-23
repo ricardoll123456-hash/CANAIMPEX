@@ -97,7 +97,7 @@ test('pointing at a title or an object, or tabbing to a link, brings its service
     .poll(async () => {
       for (const x of [0.14, 0.17, 0.2, 0.23]) await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.45);
       return (await active(page))[0];
-    })
+    }, ready)
     .not.toBe(3);
   await page.locator(`${scene} li a`).first().focus();
   for (let index = 1; index < 6; index += 1) {
