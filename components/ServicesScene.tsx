@@ -2,12 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 import type { ServicesScene as Scene } from '@/lib/services-scene';
+import { openContext } from '@/lib/webgl';
 import styles from './ServicesScene.module.css';
 
 /**
  * Stage of the home page's services section. The list (children) is plain server-rendered HTML; this component
  * adds the 3D turntable beside it and keeps both on the same service. The 3D code is downloaded only when the
- * visitor gets near the section. Without WebGL the list is laid out as a simple grid (data-flat).
+ * visitor gets near the section. Without a graphics card the list is laid out as a simple grid (data-flat).
  */
 export function ServicesScene({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -75,7 +76,26 @@ export function ServicesScene({ children }: { children: React.ReactNode }) {
       view.replaceChildren();
       track.removeAttribute('data-ready');
       track.removeAttribute('data-running');
+      // The stage is laid out afresh: Chrome otherwise compares its places in the two layouts and reports a shift,
+      // even though the section is off screen. Nothing is painted in between, and the page keeps its height.
+      track.style.minHeight = track.offsetHeight + 'px';
+      stage.style.display = 'none';
       track.setAttribute('data-flat', '');
+      void track.offsetHeight;
+      stage.style.display = '';
+      track.style.minHeight = '';
+    }
+
+    function prepare() {
+      const canvas = document.createElement('canvas');
+      const context = openContext(canvas);
+      return context && { canvas, context };
+    }
+    // Checked as soon as the page opens, while the section is below the screen: the list never changes in view.
+    let prepared = prepare();
+    if (!prepared) {
+      wanted = true;
+      flatten();
     }
 
     async function mount() {
@@ -83,12 +103,15 @@ export function ServicesScene({ children }: { children: React.ReactNode }) {
       scene?.dispose();
       scene = null;
       track.removeAttribute('data-ready');
-      const canvas = document.createElement('canvas');
+      const surface = prepared ?? prepare();
+      prepared = null;
+      if (!surface) return flatten();
+      const { canvas, context } = surface;
       view.replaceChildren(canvas);
       try {
         const { createServicesScene } = await import('@/lib/services-scene');
         if (id !== build) return;
-        const created = await createServicesScene(canvas, reduced.matches, active);
+        const created = await createServicesScene(canvas, context, reduced.matches, active);
         if (id !== build) return created.dispose();
         scene = created;
         scene.setActive(active);
@@ -96,7 +119,7 @@ export function ServicesScene({ children }: { children: React.ReactNode }) {
         track.setAttribute('data-ready', '');
         run();
       } catch {
-        // No WebGL, or the 3D file could not be downloaded: every service stays readable in the grid.
+        // The 3D file could not be downloaded, or the graphics card refused it: every service stays readable in the grid.
         if (id === build) flatten();
       }
     }
@@ -177,6 +200,7 @@ export function ServicesScene({ children }: { children: React.ReactNode }) {
       visible.disconnect();
       cancelAnimationFrame(queued);
       scene?.dispose();
+      prepared?.context.getExtension('WEBGL_lose_context')?.loseContext();
       view.replaceChildren();
     };
   }, []);
