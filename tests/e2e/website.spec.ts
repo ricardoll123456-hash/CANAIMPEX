@@ -307,6 +307,35 @@ for (const viewport of [
   }
 }
 
+// The home page's full-width photo band is served wide and sharp enough for Retina and wide screens.
+for (const { name, viewport, deviceScaleFactor, minWidth } of [
+  { name: '1440 px at density 2', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, minWidth: 2880 },
+  { name: '2560 px', viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1, minWidth: 2560 },
+  { name: 'mobile 390 px at density 3', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, minWidth: 1170 },
+]) {
+  test(`the home photo band loads a wide enough, high-quality image (${name})`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport, deviceScaleFactor, baseURL });
+    const page = await context.newPage();
+    for (const [url, caption] of [
+      ['/', 'Parc de la Gatineau, à l’automne'],
+      ['/en', 'Gatineau Park in autumn'],
+    ]) {
+      await page.goto(url);
+      const band = page.locator('img.photo-band-image');
+      await expect(band).toHaveAttribute('loading', 'lazy');
+      await expect(band).toHaveAttribute('srcset', / 3840w$/);
+      await expect(page.locator('.photo-band figcaption')).toHaveText(caption);
+      await band.scrollIntoViewIfNeeded();
+      await expect.poll(() => band.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      const current = new URL(await band.evaluate((el: HTMLImageElement) => el.currentSrc));
+      expect(current.searchParams.get('url'), url).toBe('/images/region/parc-gatineau-belvedere-automne.webp');
+      expect(current.searchParams.get('q'), url).toBe('80');
+      expect(Number(current.searchParams.get('w')), url).toBeGreaterThanOrEqual(minWidth);
+    }
+    await context.close();
+  });
+}
+
 test('the AI + Odoo service speaks of RAG and MCP in plain words, in French and English', async ({ page }) => {
   for (const [url, title, subtitle, bold] of [
     ['/services', 'IA branchée sur Odoo', 'Des indicateurs pertinents et précis pour le contexte de votre propre IA (systèmes RAG et MCP)', 'Des réponses en quelques secondes, plutôt qu’une heure dans les rapports.'],
