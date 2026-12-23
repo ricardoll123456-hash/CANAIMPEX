@@ -4,6 +4,9 @@ import { href, serviceIds, services } from '../../lib/content';
 
 // Home page services section: real HTML list, driven together with a 3D scene (components/ServicesScene.tsx).
 const scene = '[data-services-scene]';
+/** CI has no graphics card: the processor compiles and draws the scene. */
+const ready = { timeout: 30_000 };
+test.describe.configure({ timeout: 90_000 });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
@@ -42,7 +45,7 @@ for (const locale of ['fr', 'en'] as const) {
   test(`${locale} services stay real HTML, with every title, text and link, and no serious accessibility issue`, async ({ page }) => {
     await page.goto(href(locale));
     await scrollToService(page, 2);
-    await expect(page.locator(scene)).toHaveAttribute('data-ready', '');
+    await expect(page.locator(scene)).toHaveAttribute('data-ready', '', ready);
     for (const [index, id] of serviceIds.entries()) {
       const item = page.locator('.services-grid > li').nth(index);
       await expect(item.locator('h3')).toHaveText(services[locale][id].title);
@@ -68,11 +71,12 @@ test('services scene is downloaded near the section, follows the scroll, moves, 
     await expect.poll(() => active(page)).toEqual([index]);
     await expect(page.locator(`${scene} li`).nth(index).locator('p')).toHaveCSS('opacity', '1');
   }
-  await expect(page.locator(scene)).toHaveAttribute('data-ready', '');
-  await expect(page.locator(scene)).toHaveAttribute('data-running', '');
+  await expect(page.locator(scene)).toHaveAttribute('data-ready', '', ready);
+  await expect(page.locator(scene)).toHaveAttribute('data-running', '', ready);
   expect(scripts.length).toBeGreaterThan(before);
   const canvas = page.locator(`${scene} canvas`);
   const first = await canvas.screenshot();
+  await scrollToService(page, 2);
   await expect.poll(async () => (await canvas.screenshot()).equals(first)).toBe(false);
   await page.locator('.site-footer').scrollIntoViewIfNeeded();
   await expect(page.locator(scene)).not.toHaveAttribute('data-running', '');
@@ -82,7 +86,7 @@ test('services scene is downloaded near the section, follows the scroll, moves, 
 test('pointing at a title or an object, or tabbing to a link, brings its service forward', async ({ page }) => {
   await page.goto('/');
   await scrollToService(page, 0);
-  await expect(page.locator(scene)).toHaveAttribute('data-running', '');
+  await expect(page.locator(scene)).toHaveAttribute('data-running', '', ready);
   // Two moves, as a real mouse: a single event without movement is what a scrolling page produces.
   await page.locator(`${scene} h3`).nth(3).hover();
   await page.locator(`${scene} h3`).nth(3).hover({ position: { x: 60, y: 20 } });
@@ -117,7 +121,7 @@ test('scrolling through the services never shifts the layout', async ({ page }) 
     await page.mouse.wheel(0, 120);
     await page.waitForTimeout(60);
   }
-  await expect(page.locator(scene)).toHaveAttribute('data-ready', '');
+  await expect(page.locator(scene)).toHaveAttribute('data-ready', '', ready);
   const total = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0));
   expect(total).toBeLessThan(0.01);
 });
@@ -137,7 +141,7 @@ test.describe('reduced motion', () => {
     const errors = collectErrors(page);
     await page.goto('/');
     await page.mouse.wheel(0, 500);
-    await expect(page.locator(scene)).toHaveAttribute('data-ready', '');
+    await expect(page.locator(scene)).toHaveAttribute('data-ready', '', ready);
     await expect(page.locator(scene)).not.toHaveAttribute('data-running', '');
     await expectEveryServiceReadable(page);
     const canvas = page.locator(`${scene} canvas`);

@@ -37,6 +37,13 @@ export type ServicesScene = {
 /** Lets the page scroll and paint between two steps of the setup. */
 const breathe = () => new Promise<void>((resolve) => setTimeout(resolve));
 
+/** True when the processor draws in place of a graphics card (virtual machine, remote desktop, blocked driver). */
+function isSoftware(context: WebGL2RenderingContext) {
+  const info = context.getExtension('WEBGL_debug_renderer_info');
+  const name = String(context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER));
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 const count = serviceIds.length;
 const step = (Math.PI * 2) / count;
 const radius = 2.75;
@@ -52,9 +59,10 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
   // Asked for here rather than by three.js, which would log an error on devices without WebGL.
   const context = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' });
   if (!context) throw new Error('WebGL unavailable');
+  const lite = isSoftware(context);
   const renderer = new WebGLRenderer({ canvas, context, alpha: true });
   renderer.toneMapping = NeutralToneMapping;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = PCFShadowMap;
 
   await breathe();
@@ -205,8 +213,7 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
     camera.lookAt(target);
   }
 
-  const maxRatio = () => Math.min(window.devicePixelRatio || 1, 2);
-  let ratio = maxRatio();
+  let ratio = Math.min(window.devicePixelRatio || 1, lite && !still ? 1 : 2);
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
@@ -224,9 +231,13 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
   let frame = 0;
   let last = 0;
   let slow = 0;
+  let restAt = 0;
+  const wake = () => (restAt = performance.now() + 1800);
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     const elapsed = last ? now - last : 16;
+    // Without a graphics card: fewer frames, and none once the chosen service is in place.
+    if (lite && (now > restAt || (last && elapsed < 45))) return;
     last = now;
     // A device that cannot keep up gets fewer pixels, not fewer frames.
     slow = elapsed > 30 && elapsed < 1000 ? slow + 1 : Math.max(0, slow - 1);
@@ -255,11 +266,13 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
   return {
     setActive(index) {
       current = index;
+      wake();
     },
     setRunning(running) {
       if (still || running === Boolean(frame)) return;
       if (running) {
         last = 0;
+        wake();
         frame = requestAnimationFrame(tick);
       } else {
         cancelAnimationFrame(frame);
