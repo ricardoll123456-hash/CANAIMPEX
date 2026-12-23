@@ -910,3 +910,13 @@ img {
   padding-top: 0;
   border-top: 0;
 }
+@media (min-width: 701px) {
+  .steps:has(.with-visual) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .steps:has(.with-visual) {
+    gap: 40px;
+  }
+}

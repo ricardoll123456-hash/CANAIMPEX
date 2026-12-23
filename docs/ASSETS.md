@@ -5,6 +5,7 @@
 | `public/brand/*`, `public/favicon.ico` | Générés par `scripts/export-brand.mjs` (géométrie des barres et lettrage vectorisé) | Identité créée pour Cana Impex Group inc. ; aucune vérification de marque de commerce |
 | `public/images/region/*`, `public/images/tech/*` | Photos de la région de Gatineau-Ottawa et de technologie, téléchargées d’Unsplash, redimensionnées et compressées en WebP | [Licence Unsplash](https://unsplash.com/license) : usage commercial permis, attribution non obligatoire. Liste complète (source, auteur, licence) dans [docs/credits-images.md](credits-images.md) |
 | Polices Manrope et Instrument Serif | Fichiers woff2 latin et latin étendu de Fontsource, copiés dans `public/fonts` et préchargés | SIL Open Font License ; copies des licences dans `docs/licenses` |
+| `public/visuals/*` (propositions `?rangee=a` et `?rangee=b`) | Images 3D modelées et rendues en code par `scripts/render-row-visuals.mjs` ; données fictives | Créées pour Cana Impex Group inc. ; three.js sous licence MIT |
 | Icônes | Lucide React | Licence ISC ; copie dans `docs/licenses` |
 | Scène 3D des services (accueil) | Objets modelés en code dans `lib/services-objects.ts`, marque reprise de `public/brand/mark.svg` ; affichage par three.js | Objets créés pour Cana Impex Group inc. ; three.js sous licence MIT, copie dans `docs/licenses` |
 
