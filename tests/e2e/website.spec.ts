@@ -314,6 +314,8 @@ for (const { name, viewport, deviceScaleFactor, minWidth } of [
   { name: 'mobile 390 px at density 3', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, minWidth: 1170 },
 ]) {
   test(`the home photo band loads a wide enough, high-quality image (${name})`, async ({ browser, baseURL }) => {
+    // The first 3840 px AVIF is encoded on demand by the local next start: give it time on a slow CI runner.
+    test.setTimeout(120_000);
     const context = await browser.newContext({ viewport, deviceScaleFactor, baseURL });
     const page = await context.newPage();
     for (const [url, caption] of [
@@ -326,7 +328,9 @@ for (const { name, viewport, deviceScaleFactor, minWidth } of [
       await expect(band).toHaveAttribute('srcset', / 3840w$/);
       await expect(page.locator('.photo-band figcaption')).toHaveText(caption);
       await band.scrollIntoViewIfNeeded();
-      await expect.poll(() => band.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      await expect
+        .poll(() => band.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 45_000 })
+        .toBe(true);
       const current = new URL(await band.evaluate((el: HTMLImageElement) => el.currentSrc));
       expect(current.searchParams.get('url'), url).toBe('/images/region/parc-gatineau-belvedere-automne.webp');
       expect(current.searchParams.get('q'), url).toBe('80');
