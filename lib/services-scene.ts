@@ -232,13 +232,12 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
   let last = 0;
   let slow = 0;
   let restAt = 0;
-  // Counted in animated time: slow frames must not stop the scene halfway.
-  const wake = () => (restAt = time + 1.8);
+  const wake = () => (restAt = performance.now() + 1800);
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     const elapsed = last ? now - last : 16;
     // Without a graphics card: fewer frames, and none once the chosen service is in place.
-    if (lite && (time > restAt || (last && elapsed < 45))) return;
+    if (lite && (now > restAt || (last && elapsed < 45))) return;
     last = now;
     // A device that cannot keep up gets fewer pixels, not fewer frames.
     slow = elapsed > 30 && elapsed < 1000 ? slow + 1 : Math.max(0, slow - 1);

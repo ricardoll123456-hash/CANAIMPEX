@@ -298,7 +298,7 @@ for (const viewport of [
           await img.scrollIntoViewIfNeeded();
           const src = await img.getAttribute('src');
           await expect
-            .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { message: url + ' ' + src, timeout: 20_000 })
+            .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { message: url + ' ' + src })
             .toBe(true);
         }
       }
