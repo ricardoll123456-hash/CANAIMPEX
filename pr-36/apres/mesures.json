@@ -1,0 +1,128 @@
+[
+ {
+  "config": "1440x2",
+  "page": "/",
+  "currentSrc": "https://canaimpex-git-fix-photo-b-c0590f-ricardoll123456-3962s-projects.vercel.app/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-belvedere-automne.webp&w=3840&q=80",
+  "naturalWidth": 1440,
+  "naturalHeight": 960,
+  "cssW": 1440,
+  "cssH": 560,
+  "objectPosition": "50% 55%",
+  "loading": "lazy",
+  "alt": "Vue d’automne depuis un belvédère du parc de la Gatineau : forêt rouge et orangée, champs de la vallée et rivière des Outaouais au loin",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w 2560w 3840w",
+  "caption": "Parc de la Gatineau, à l’automne",
+  "bytes": {
+   "transfer": 566835,
+   "body": 566535,
+   "ms": 2871
+  },
+  "errors": []
+ },
+ {
+  "config": "1440x2",
+  "page": "/en",
+  "currentSrc": "https://canaimpex-git-fix-photo-b-c0590f-ricardoll123456-3962s-projects.vercel.app/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-belvedere-automne.webp&w=3840&q=80",
+  "naturalWidth": 1440,
+  "naturalHeight": 960,
+  "cssW": 1440,
+  "cssH": 560,
+  "objectPosition": "50% 55%",
+  "loading": "lazy",
+  "alt": "Autumn view from a Gatineau Park lookout: red and orange forest, valley farmland and the Ottawa River in the distance",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w 2560w 3840w",
+  "caption": "Gatineau Park in autumn",
+  "bytes": {
+   "transfer": 300,
+   "body": 0,
+   "ms": 23
+  },
+  "errors": []
+ },
+ {
+  "config": "2560x1",
+  "page": "/",
+  "currentSrc": "https://canaimpex-git-fix-photo-b-c0590f-ricardoll123456-3962s-projects.vercel.app/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-belvedere-automne.webp&w=2560&q=80",
+  "naturalWidth": 2560,
+  "naturalHeight": 1707,
+  "cssW": 2560,
+  "cssH": 560,
+  "objectPosition": "50% 35%",
+  "loading": "lazy",
+  "alt": "Vue d’automne depuis un belvédère du parc de la Gatineau : forêt rouge et orangée, champs de la vallée et rivière des Outaouais au loin",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w 2560w 3840w",
+  "caption": "Parc de la Gatineau, à l’automne",
+  "bytes": {
+   "transfer": 268537,
+   "body": 268237,
+   "ms": 882
+  },
+  "errors": []
+ },
+ {
+  "config": "2560x1",
+  "page": "/en",
+  "currentSrc": "https://canaimpex-git-fix-photo-b-c0590f-ricardoll123456-3962s-projects.vercel.app/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-belvedere-automne.webp&w=2560&q=80",
+  "naturalWidth": 2560,
+  "naturalHeight": 1707,
+  "cssW": 2560,
+  "cssH": 560,
+  "objectPosition": "50% 35%",
+  "loading": "lazy",
+  "alt": "Autumn view from a Gatineau Park lookout: red and orange forest, valley farmland and the Ottawa River in the distance",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w 2560w 3840w",
+  "caption": "Gatineau Park in autumn",
+  "bytes": {
+   "transfer": 300,
+   "body": 0,
+   "ms": 103
+  },
+  "errors": []
+ },
+ {
+  "config": "mobile390x3",
+  "page": "/",
+  "currentSrc": "https://canaimpex-git-fix-photo-b-c0590f-ricardoll123456-3962s-projects.vercel.app/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-belvedere-automne.webp&w=1280&q=80",
+  "naturalWidth": 390,
+  "naturalHeight": 259,
+  "cssW": 390,
+  "cssH": 280,
+  "objectPosition": "50% 55%",
+  "loading": "lazy",
+  "alt": "Vue d’automne depuis un belvédère du parc de la Gatineau : forêt rouge et orangée, champs de la vallée et rivière des Outaouais au loin",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w 2560w 3840w",
+  "caption": "Parc de la Gatineau, à l’automne",
+  "bytes": {
+   "transfer": 0,
+   "body": 0,
+   "ms": 0
+  },
+  "errors": []
+ },
+ {
+  "config": "mobile390x3",
+  "page": "/en",
+  "currentSrc": "https://canaimpex-git-fix-photo-b-c0590f-ricardoll123456-3962s-projects.vercel.app/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-belvedere-automne.webp&w=1280&q=80",
+  "naturalWidth": 390,
+  "naturalHeight": 259,
+  "cssW": 390,
+  "cssH": 280,
+  "objectPosition": "50% 55%",
+  "loading": "lazy",
+  "alt": "Autumn view from a Gatineau Park lookout: red and orange forest, valley farmland and the Ottawa River in the distance",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w 2560w 3840w",
+  "caption": "Gatineau Park in autumn",
+  "bytes": {
+   "transfer": 300,
+   "body": 0,
+   "ms": 23
+  },
+  "errors": []
+ }
+]

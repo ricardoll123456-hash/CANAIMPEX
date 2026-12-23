@@ -1,0 +1,122 @@
+[
+ {
+  "config": "1440x2",
+  "page": "/",
+  "currentSrc": "https://www.canaimpex.com/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-automne.webp&w=1920&q=70",
+  "naturalWidth": 1440,
+  "naturalHeight": 960,
+  "cssW": 1440,
+  "cssH": 560,
+  "objectPosition": "50% 50%",
+  "loading": "lazy",
+  "alt": "Un lac du parc de la Gatineau en automne, bordé d’érables orangés et d’un petit hangar à bateaux vert",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w",
+  "caption": "Parc de la Gatineau, à l’automne",
+  "bytes": {
+   "transfer": 84232,
+   "body": 83932
+  },
+  "errors": []
+ },
+ {
+  "config": "1440x2",
+  "page": "/en",
+  "currentSrc": "https://www.canaimpex.com/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-automne.webp&w=1920&q=70",
+  "naturalWidth": 1440,
+  "naturalHeight": 960,
+  "cssW": 1440,
+  "cssH": 560,
+  "objectPosition": "50% 50%",
+  "loading": "lazy",
+  "alt": "A lake in Gatineau Park in autumn, lined with orange maples and a small green boathouse",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w",
+  "caption": "Gatineau Park in autumn",
+  "bytes": {
+   "transfer": 300,
+   "body": 0
+  },
+  "errors": []
+ },
+ {
+  "config": "2560x1",
+  "page": "/",
+  "currentSrc": "https://www.canaimpex.com/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-automne.webp&w=1920&q=70",
+  "naturalWidth": 2560,
+  "naturalHeight": 1706,
+  "cssW": 2560,
+  "cssH": 560,
+  "objectPosition": "50% 50%",
+  "loading": "lazy",
+  "alt": "Un lac du parc de la Gatineau en automne, bordé d’érables orangés et d’un petit hangar à bateaux vert",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w",
+  "caption": "Parc de la Gatineau, à l’automne",
+  "bytes": {
+   "transfer": 84232,
+   "body": 83932
+  },
+  "errors": []
+ },
+ {
+  "config": "2560x1",
+  "page": "/en",
+  "currentSrc": "https://www.canaimpex.com/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-automne.webp&w=1920&q=70",
+  "naturalWidth": 2560,
+  "naturalHeight": 1706,
+  "cssW": 2560,
+  "cssH": 560,
+  "objectPosition": "50% 50%",
+  "loading": "lazy",
+  "alt": "A lake in Gatineau Park in autumn, lined with orange maples and a small green boathouse",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w",
+  "caption": "Gatineau Park in autumn",
+  "bytes": {
+   "transfer": 300,
+   "body": 0
+  },
+  "errors": []
+ },
+ {
+  "config": "mobile390x3",
+  "page": "/",
+  "currentSrc": "https://www.canaimpex.com/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-automne.webp&w=1280&q=70",
+  "naturalWidth": 390,
+  "naturalHeight": 259,
+  "cssW": 390,
+  "cssH": 280,
+  "objectPosition": "50% 50%",
+  "loading": "lazy",
+  "alt": "Un lac du parc de la Gatineau en automne, bordé d’érables orangés et d’un petit hangar à bateaux vert",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w",
+  "caption": "Parc de la Gatineau, à l’automne",
+  "bytes": {
+   "transfer": 0,
+   "body": 0
+  },
+  "errors": []
+ },
+ {
+  "config": "mobile390x3",
+  "page": "/en",
+  "currentSrc": "https://www.canaimpex.com/_next/image?url=%2Fimages%2Fregion%2Fparc-gatineau-automne.webp&w=1280&q=70",
+  "naturalWidth": 390,
+  "naturalHeight": 259,
+  "cssW": 390,
+  "cssH": 280,
+  "objectPosition": "50% 50%",
+  "loading": "lazy",
+  "alt": "A lake in Gatineau Park in autumn, lined with orange maples and a small green boathouse",
+  "sizes": "100vw",
+  "srcsetWidths": "640w 828w 1080w 1280w 1600w 1920w",
+  "caption": "Gatineau Park in autumn",
+  "bytes": {
+   "transfer": 300,
+   "body": 0
+  },
+  "errors": []
+ }
+]
