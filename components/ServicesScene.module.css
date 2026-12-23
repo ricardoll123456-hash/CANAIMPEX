@@ -1,0 +1,250 @@
+/* Services stage: a marine band across the page, whatever the theme. */
+.track {
+  --text: #c9d2e3;
+  --heading: #ffffff;
+  --link: #8fb3ff;
+  --focus: var(--cig-ciel);
+  --line: #ffffff26;
+  --detail: 168px;
+  --gutter: max(24px, calc((100% - var(--cig-largeur)) / 2));
+  margin-top: 56px;
+  background: var(--cig-marine);
+  color: var(--text);
+}
+.view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.track[data-ready] .view canvas {
+  opacity: 1;
+}
+
+/* Base layout: every service in a plain grid. Used as is without JavaScript, without WebGL and in reduced motion. */
+.stage {
+  padding: 56px var(--gutter);
+}
+.view {
+  display: none;
+}
+.list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px 40px;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.icon {
+  margin-bottom: 16px;
+  color: var(--cig-ciel);
+}
+.item p {
+  max-width: 44ch;
+  margin-top: 8px;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-top: 12px;
+  color: var(--link);
+  font-weight: 700;
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 860px) {
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .track {
+    --gutter: 20px;
+    margin-top: 40px;
+  }
+  .list {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+/* Reduced motion: one fixed picture of the scene above the grid. */
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+  .track:not([data-flat]) {
+    .stage {
+      padding-top: 24px;
+    }
+    .view {
+      display: block;
+      height: clamp(300px, 46vw, 560px);
+      margin-bottom: 32px;
+    }
+    .icon {
+      display: none;
+    }
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .track:not([data-flat]) {
+    .icon {
+      display: none;
+    }
+    .item h3 {
+      color: #b4c1d8;
+      transition: color 0.3s;
+    }
+    .item[data-active] h3 {
+      color: #ffffff;
+    }
+    .view {
+      display: block;
+    }
+  }
+}
+
+/* Stacked (phones): the scene stays under the header while the services scroll beneath it. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 799px), (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-height: 599px) {
+  .track:not([data-flat]) {
+    .stage {
+      padding-block: 0 24px;
+    }
+    .view {
+      position: sticky;
+      top: 72px;
+      z-index: 1;
+      height: min(40svh, 400px);
+      margin-inline: calc(var(--gutter) * -1);
+      border-bottom: 1px solid var(--line);
+      background: var(--cig-marine);
+    }
+    .list {
+      display: block;
+    }
+    .item {
+      padding-block: 32px;
+      scroll-margin-top: calc(72px + min(40svh, 400px));
+    }
+    .link {
+      min-height: 44px;
+      margin-top: 8px;
+    }
+    .item + .item {
+      border-top: 1px solid var(--line);
+    }
+  }
+}
+/* Phones held sideways: the scene beside the scrolling list. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-height: 599px) and (min-width: 640px) {
+  .track:not([data-flat]) {
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 24px;
+    }
+    .view {
+      order: 1;
+      height: calc(100svh - 80px);
+      margin-inline: 0 calc(var(--gutter) * -1);
+      border: 0;
+    }
+    .item {
+      scroll-margin-top: 80px;
+    }
+  }
+}
+
+/* Side by side: the stage is pinned while the page scrolls through the six services. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 800px) and (min-height: 600px) {
+  .track:not([data-flat]) {
+    --stage: clamp(520px, 100svh - 80px, 720px);
+    --row: 54px;
+    height: calc(var(--stage) + 1200px);
+    .stage {
+      position: sticky;
+      top: max(80px, (100svh - var(--stage)) / 2 + 40px);
+      display: flex;
+      align-items: center;
+      height: var(--stage);
+      padding-block: 0;
+    }
+    .view {
+      position: absolute;
+      inset: 0 0 0 36%;
+    }
+    .list {
+      position: relative;
+      display: block;
+      width: min(38%, 420px);
+      height: calc(var(--row) * 6 + var(--detail));
+    }
+    .item {
+      position: absolute;
+      inset: 0 0 auto;
+      padding-left: 28px;
+      /* Moved with transforms only, so opening a service never shifts the layout. */
+      transform: translateY(calc(var(--i) * var(--row) + var(--after, 0px)));
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: default;
+    }
+    .item[data-active] ~ .item {
+      --after: var(--detail);
+    }
+    .item h3 {
+      display: flex;
+      align-items: center;
+      min-height: var(--row);
+      margin: 0;
+      white-space: nowrap;
+    }
+    .item:hover h3 {
+      color: #ffffff;
+    }
+    /* The oblique bar of the logo marks the current service. */
+    .item::before {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: 4px;
+      width: 7px;
+      height: 24px;
+      background: var(--cig-ciel);
+      transform: skewX(-24deg) scaleY(0);
+      transform-origin: 50% 100%;
+      transition: transform 0.35s;
+    }
+    .item[data-active]::before {
+      transform: skewX(-24deg) scaleY(1);
+    }
+    .item p {
+      margin-top: 0;
+    }
+    .item p,
+    .link {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+    .item[data-active] p,
+    .item[data-active] .link {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 0.35s 0.12s;
+    }
+  }
+}
+@media (min-width: 1200px) {
+  .track:not([data-flat]) {
+    --detail: 148px;
+  }
+}

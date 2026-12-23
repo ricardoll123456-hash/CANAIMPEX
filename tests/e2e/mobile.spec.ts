@@ -102,3 +102,25 @@ for (const [locale, t] of Object.entries(locales)) {
     await expect(page).toHaveURL(portal);
   });
 }
+
+test('the services scroll under the 3D scene on a phone, without blocking the page or widening it', async ({ page }) => {
+  test.setTimeout(90_000);
+  await storeRefusal(page);
+  await page.goto('/');
+  const scene = page.locator('[data-services-scene]');
+  const items = scene.locator('li');
+  for (const index of [0, 3, 5]) {
+    await items.nth(index).evaluate((item) => {
+      const view = document.querySelector('[data-services-scene] [aria-hidden]')!;
+      const top = item.getBoundingClientRect().top + scrollY - 72 - view.getBoundingClientRect().height;
+      scrollTo({ top, behavior: 'instant' });
+    });
+    await expect(items.nth(index)).toHaveAttribute('data-active', '');
+    await expect(items.nth(index).getByRole('link')).toBeInViewport();
+  }
+  await expect(scene).toHaveAttribute('data-ready', '', { timeout: 30_000 });
+  await items.nth(5).getByRole('link').tap();
+  await expect(page).toHaveURL(/\/services#marketing$/);
+  await page.goBack();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
