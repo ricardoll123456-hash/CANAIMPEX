@@ -904,3 +904,9 @@ img {
     transition: none !important;
   }
 }
+
+/* Method steps with a picture (?rangee=b). */
+.steps li.with-visual {
+  padding-top: 0;
+  border-top: 0;
+}

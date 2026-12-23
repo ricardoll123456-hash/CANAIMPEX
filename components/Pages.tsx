@@ -26,6 +26,7 @@ import {
 import { photos, servicePhotos, workPhotos, type Photo } from '@/lib/images';
 import type { LegalPage } from '@/lib/legal';
 import { ProjectForm } from '@/components/ProjectForm';
+import { ServicesRow, StepVisual, type RowOption } from '@/components/ServicesRow';
 import { ServicesScene } from '@/components/ServicesScene';
 import sceneStyles from '@/components/ServicesScene.module.css';
 
@@ -111,7 +112,7 @@ function Heading({
   );
 }
 
-export function Home({ locale }: Language) {
+export function Home({ locale, row }: Language & { row?: RowOption }) {
   const t = copy[locale];
   const quote = testimonial[locale];
   return (
@@ -136,7 +137,11 @@ export function Home({ locale }: Language) {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="services-title">
+      <section
+        className="section"
+        aria-labelledby="services-title"
+        style={row === 'b' || row === 'c' ? { paddingBottom: 0 } : undefined}
+      >
         <div className="wrap">
           <span className="label">{t.servicesLabel}</span>
           <Heading id="services-title" text={t.servicesTitle} accent={t.servicesAccent} />
@@ -167,15 +172,18 @@ export function Home({ locale }: Language) {
             })}
           </ul>
         </ServicesScene>
-        <div className="wrap">
-          <ul className="photo-strip">
-            {workPhotos.map((photo) => (
-              <li key={photo.src}>
-                <SectionPhoto photo={photo} locale={locale} sizes="(max-width: 640px) 100vw, 380px" />
-              </li>
-            ))}
-          </ul>
-        </div>
+        {row === 'a' && <ServicesRow locale={locale} />}
+        {!row && (
+          <div className="wrap">
+            <ul className="photo-strip">
+              {workPhotos.map((photo) => (
+                <li key={photo.src}>
+                  <SectionPhoto photo={photo} locale={locale} sizes="(max-width: 640px) 100vw, 380px" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <section className="section tinted" id="methode" aria-labelledby="method-title">
@@ -184,7 +192,8 @@ export function Home({ locale }: Language) {
           <Heading id="method-title" text={t.methodTitle} accent={t.methodAccent} />
           <ol className="steps">
             {t.steps.map((step, index) => (
-              <li key={step.title}>
+              <li key={step.title} className={row === 'b' ? 'with-visual' : undefined}>
+                {row === 'b' && <StepVisual index={index} locale={locale} />}
                 <span className="step-number" aria-hidden="true">
                   {String(index + 1).padStart(2, '0')}
                 </span>

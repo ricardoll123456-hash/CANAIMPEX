@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { rowOption } from '@/components/ServicesRow';
 import { About, Contact, Home, Legal, Received, ServicesPage } from '@/components/Pages';
 import {
   alternates,
@@ -94,8 +95,9 @@ export default async function Page({ params, searchParams }: Props) {
   const page = resolve(locale, slug);
   if (!page) notFound();
   switch (page) {
+    // Draft only: ?rangee=a, b or c shows one proposal for the row under the services.
     case 'home':
-      return <Home locale={locale} />;
+      return <Home locale={locale} row={rowOption((await searchParams).rangee)} />;
     case 'services':
       return <ServicesPage locale={locale} />;
     case 'about':
