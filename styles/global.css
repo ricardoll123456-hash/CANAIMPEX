@@ -404,29 +404,6 @@ img {
 .card h3 {
   margin-bottom: 8px;
 }
-.services-grid {
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 48px;
-}
-.services-grid .card {
-  display: flex;
-  flex-direction: column;
-}
-.services-grid p {
-  flex: 1;
-}
-.card-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 24px;
-  color: var(--link);
-  font-weight: 700;
-}
-.card-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -828,9 +805,6 @@ img {
 }
 
 @media (max-width: 1020px) {
-  .services-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .site-header nav {
     gap: 16px;
   }
@@ -893,7 +867,6 @@ img {
   .logo img {
     height: 38px;
   }
-  .services-grid,
   .about-grid,
   .photo-strip {
     grid-template-columns: 1fr;
