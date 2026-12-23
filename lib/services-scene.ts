@@ -37,13 +37,6 @@ export type ServicesScene = {
 /** Lets the page scroll and paint between two steps of the setup. */
 const breathe = () => new Promise<void>((resolve) => setTimeout(resolve));
 
-/** True when the processor draws in place of a graphics card (virtual machine, remote desktop, blocked driver). */
-function isSoftware(context: WebGL2RenderingContext) {
-  const info = context.getExtension('WEBGL_debug_renderer_info');
-  const name = String(context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER));
-  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
-}
-
 const count = serviceIds.length;
 const step = (Math.PI * 2) / count;
 const radius = 2.75;
@@ -55,14 +48,15 @@ const frontAngle = 0.4;
  * A turntable: the CANA mark in the middle, six services around it, each linked to the centre.
  * `still` draws one fixed picture (prefers-reduced-motion) with every service at the same rank.
  */
-export async function createServicesScene(canvas: HTMLCanvasElement, still: boolean, active: number): Promise<ServicesScene> {
-  // Asked for here rather than by three.js, which would log an error on devices without WebGL.
-  const context = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' });
-  if (!context) throw new Error('WebGL unavailable');
-  const lite = isSoftware(context);
+export async function createServicesScene(
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+  still: boolean,
+  active: number,
+): Promise<ServicesScene> {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true });
   renderer.toneMapping = NeutralToneMapping;
-  renderer.shadowMap.enabled = !lite;
+  renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
 
   await breathe();
@@ -213,7 +207,7 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
     camera.lookAt(target);
   }
 
-  let ratio = Math.min(window.devicePixelRatio || 1, lite && !still ? 1 : 2);
+  let ratio = Math.min(window.devicePixelRatio || 1, 2);
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
@@ -230,22 +224,38 @@ export async function createServicesScene(canvas: HTMLCanvasElement, still: bool
 
   let frame = 0;
   let last = 0;
-  let slow = 0;
+  // Speed of the device, measured over about a second of drawing.
+  let frames = 0;
+  let spent = 0;
+  let economy = false;
+  // Counted in animated time: slow frames must not stop the scene halfway.
   let restAt = 0;
-  const wake = () => (restAt = performance.now() + 1800);
+  const wake = () => (restAt = time + 1.8);
+
+  /** A device that cannot keep up gets fewer pixels, then a scene that moves only to change service. */
+  function adapt(elapsed: number) {
+    frames += 1;
+    // One long pause (another tab, a download) says nothing about the graphics card.
+    spent += Math.min(elapsed, 250);
+    if (frames < 24 && spent < 1200) return;
+    const mean = spent / frames;
+    frames = spent = 0;
+    // 33 ms is the normal pace of a phone saving its battery.
+    if (mean < 40 || economy) return;
+    economy = ratio <= 1 || mean > 100;
+    ratio = economy ? Math.min(ratio, 1) : Math.max(1, ratio - 0.5);
+    resize();
+  }
+
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    const elapsed = last ? now - last : 16;
-    // Without a graphics card: fewer frames, and none once the chosen service is in place.
-    if (lite && (now > restAt || (last && elapsed < 45))) return;
-    last = now;
-    // A device that cannot keep up gets fewer pixels, not fewer frames.
-    slow = elapsed > 30 && elapsed < 1000 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 24 && ratio > 1) {
-      ratio = Math.max(1, ratio - 0.5);
-      slow = 0;
-      resize();
+    if (economy && time > restAt) {
+      last = 0;
+      return;
     }
+    const elapsed = last ? now - last : 16;
+    if (last) adapt(elapsed);
+    last = now;
     pose(Math.min(elapsed / 1000, 0.1));
     renderer.render(scene, camera);
   }

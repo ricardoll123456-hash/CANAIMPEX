@@ -1,12 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { href, serviceIds, services } from '../../lib/content';
+import { active, holdDownload, scene, scrollToService } from './scene';
 
 // Home page services section: real HTML list, driven together with a 3D scene (components/ServicesScene.tsx).
-const scene = '[data-services-scene]';
-/** CI has no graphics card: the processor compiles and draws the scene. */
-const ready = { timeout: 30_000 };
-test.describe.configure({ timeout: 90_000 });
+// The list, its gestures and its fallbacks. The drawing itself is tested in scene-3d.spec.ts.
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
@@ -24,28 +22,12 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-/** Scrolls to the part of the pinned stage that belongs to one service. */
-async function scrollToService(page: Page, index: number) {
-  await page.evaluate(
-    ([selector, i]) => {
-      const track = document.querySelector<HTMLElement>(selector as string)!;
-      const stage = track.firstElementChild as HTMLElement;
-      const start = track.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stage).top);
-      const room = track.offsetHeight - stage.offsetHeight;
-      scrollTo({ top: start + (room * (Number(i) + 0.5)) / 6, behavior: 'instant' });
-    },
-    [scene, index],
-  );
-}
-
-const active = (page: Page) =>
-  page.locator(`${scene} li`).evaluateAll((items) => items.flatMap((item, i) => (item.hasAttribute('data-active') ? [i] : [])));
-
 for (const locale of ['fr', 'en'] as const) {
   test(`${locale} services stay real HTML, with every title, text and link, and no serious accessibility issue`, async ({ page }) => {
+    await holdDownload(page);
     await page.goto(href(locale));
     await scrollToService(page, 2);
-    await expect(page.locator(scene)).toHaveAttribute('data-ready', '', ready);
+    await expect.poll(() => active(page)).toEqual([2]);
     for (const [index, id] of serviceIds.entries()) {
       const item = page.locator('.services-grid > li').nth(index);
       await expect(item.locator('h3')).toHaveText(services[locale][id].title);
@@ -57,48 +39,20 @@ for (const locale of ['fr', 'en'] as const) {
   });
 }
 
-test('services scene is downloaded near the section, follows the scroll, moves, and stops off screen', async ({ page }) => {
-  const errors = collectErrors(page);
-  const scripts: string[] = [];
-  page.on('request', (request) => request.resourceType() === 'script' && scripts.push(request.url()));
-  await page.goto('/', { waitUntil: 'networkidle' });
-  const before = scripts.length;
-  await page.waitForTimeout(800);
-  expect(scripts.length).toBe(before);
-  await expect(page.locator(`${scene} canvas`)).toHaveCount(0);
+test('scrolling, pointing at a title or tabbing to a link brings its service forward', async ({ page }) => {
+  await holdDownload(page);
+  await page.goto('/');
   for (const index of serviceIds.keys()) {
     await scrollToService(page, index);
     await expect.poll(() => active(page)).toEqual([index]);
     await expect(page.locator(`${scene} li`).nth(index).locator('p')).toHaveCSS('opacity', '1');
   }
-  await expect(page.locator(scene)).toHaveAttribute('data-ready', '', ready);
-  await expect(page.locator(scene)).toHaveAttribute('data-running', '', ready);
-  expect(scripts.length).toBeGreaterThan(before);
-  const canvas = page.locator(`${scene} canvas`);
-  const first = await canvas.screenshot();
-  await scrollToService(page, 2);
-  await expect.poll(async () => (await canvas.screenshot()).equals(first)).toBe(false);
-  await page.locator('.site-footer').scrollIntoViewIfNeeded();
-  await expect(page.locator(scene)).not.toHaveAttribute('data-running', '');
-  expect(errors).toEqual([]);
-});
-
-test('pointing at a title or an object, or tabbing to a link, brings its service forward', async ({ page }) => {
-  await page.goto('/');
   await scrollToService(page, 0);
-  await expect(page.locator(scene)).toHaveAttribute('data-running', '', ready);
+  await expect.poll(() => active(page)).toEqual([0]);
   // Two moves, as a real mouse: a single event without movement is what a scrolling page produces.
   await page.locator(`${scene} h3`).nth(3).hover();
   await page.locator(`${scene} h3`).nth(3).hover({ position: { x: 60, y: 20 } });
   await expect.poll(() => active(page)).toEqual([3]);
-  // The object on the left of the turntable is another service.
-  const box = (await page.locator(`${scene} canvas`).boundingBox())!;
-  await expect
-    .poll(async () => {
-      for (const x of [0.14, 0.17, 0.2, 0.23]) await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.45);
-      return (await active(page))[0];
-    })
-    .not.toBe(3);
   await page.locator(`${scene} li a`).first().focus();
   for (let index = 1; index < 6; index += 1) {
     await page.keyboard.press('Tab');
@@ -109,22 +63,25 @@ test('pointing at a title or an object, or tabbing to a link, brings its service
   await expect(page).toHaveURL(/\/services#marketing$/);
 });
 
-test('scrolling through the services never shifts the layout', async ({ page }) => {
-  await page.addInitScript(() => {
-    const log = ((window as unknown as { shifts: number[] }).shifts = []) as number[];
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) log.push((entry as unknown as { value: number }).value);
-    }).observe({ type: 'layout-shift', buffered: true });
+for (const card of ['with', 'without'] as const) {
+  test(`scrolling through the services never shifts the layout, ${card} a graphics card`, async ({ page }) => {
+    if (card === 'with') await holdDownload(page);
+    await page.addInitScript(() => {
+      const log = ((window as unknown as { shifts: number[] }).shifts = []) as number[];
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) log.push((entry as unknown as { value: number }).value);
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.goto('/');
+    for (let i = 0; i < 26; i += 1) {
+      await page.mouse.wheel(0, 120);
+      await page.waitForTimeout(60);
+    }
+    if (card === 'without') await expect(page.locator(scene)).toHaveAttribute('data-flat', '');
+    const total = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0));
+    expect(total).toBeLessThan(0.01);
   });
-  await page.goto('/');
-  for (let i = 0; i < 26; i += 1) {
-    await page.mouse.wheel(0, 120);
-    await page.waitForTimeout(60);
-  }
-  await expect(page.locator(scene)).toHaveAttribute('data-ready', '', ready);
-  const total = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0));
-  expect(total).toBeLessThan(0.01);
-});
+}
 
 async function expectEveryServiceReadable(page: Page) {
   for (const id of serviceIds) {
@@ -135,21 +92,24 @@ async function expectEveryServiceReadable(page: Page) {
   }
 }
 
-test.describe('reduced motion', () => {
-  test.use({ contextOptions: { reducedMotion: 'reduce' } });
-  test('services scene is one fixed picture, with every service readable', async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.goto('/');
-    await page.mouse.wheel(0, 500);
-    await expect(page.locator(scene)).toHaveAttribute('data-ready', '', ready);
-    await expect(page.locator(scene)).not.toHaveAttribute('data-running', '');
-    await expectEveryServiceReadable(page);
-    const canvas = page.locator(`${scene} canvas`);
-    const first = await canvas.screenshot();
-    await page.waitForTimeout(700);
-    expect((await canvas.screenshot()).equals(first)).toBe(true);
-    expect(errors).toEqual([]);
+test('without a graphics card, the 3D is neither downloaded nor drawn, and every service is readable', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.addInitScript(() => {
+    const read = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (name: number) {
+      return name === 0x9246 ? 'Google SwiftShader' : read.call(this, name);
+    };
   });
+  const scripts: string[] = [];
+  await page.goto('/', { waitUntil: 'networkidle' });
+  page.on('request', (request) => request.resourceType() === 'script' && scripts.push(request.url()));
+  await page.mouse.wheel(0, 500);
+  await expect(page.locator(scene)).toHaveAttribute('data-flat', '');
+  await expect(page.locator(`${scene} canvas`)).toHaveCount(0);
+  await expectEveryServiceReadable(page);
+  await page.waitForLoadState('networkidle');
+  expect(scripts).toEqual([]);
+  expect(errors).toEqual([]);
 });
 
 test('without WebGL, every service is readable in a plain grid', async ({ page }) => {
