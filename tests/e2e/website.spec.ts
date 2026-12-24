@@ -323,3 +323,20 @@ test('the AI + Odoo service speaks of RAG and MCP in plain words, in French and 
   await page.goto('/');
   await expect(page.locator('.services-grid h3').nth(1)).toHaveText('IA branchée sur Odoo');
 });
+
+test('under the services, three pictures show the work of CANA with fictional data, in French and English', async ({ page }) => {
+  for (const [url, lang, titles, note] of [
+    ['/', 'fr', ['Posez la question, l’assistant répond', 'Le prix change dans Odoo, l’étiquette suit', 'Votre dossier dans l’espace client'], 'Exemples illustrés avec des données fictives.'],
+    ['/en', 'en', ['Ask the question, the assistant answers', 'The price changes in Odoo, the label follows', 'Your file in the client portal'], 'Illustrated examples with fictional data.'],
+  ] as const) {
+    await page.goto(url);
+    const row = page.getByRole('list', { name: lang === 'fr' ? 'Exemples de notre travail' : 'Examples of our work' });
+    await expect(row.locator('h3')).toHaveText([...titles]);
+    await expect(page.getByText(note)).toBeVisible();
+    for (const [index, name] of ['assistant', 'etiquette', 'portail'].entries()) {
+      const image = row.locator('img').nth(index);
+      await expect(image).toHaveAttribute('src', new RegExp(`visuals%2F${name}-${lang}\\.webp`));
+      await expect(image).toHaveAttribute('alt', /\S.{40,}/);
+    }
+  }
+});

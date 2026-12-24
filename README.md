@@ -10,6 +10,7 @@ Utiliser Node.js 24, puis `npm ci` et `npm run dev`.
 - Conditions et politique de confidentialité (modèles à faire valider) : `lib/legal.ts`
 - Composants publics : `components/`, styles et variables de marque : `styles/global.css`
 - Scène 3D des services de l’accueil : `components/ServicesScene.tsx` (défilement, survol, clavier), `lib/services-scene.ts` (plateau, caméra, lumière), `lib/services-objects.ts` (un objet par service)
+- Visuels 3D sous la scène : textes dans `components/ServicesRow.tsx`, images rendues par `node scripts/render-row-visuals.mjs`
 - Logo, favicons, icônes d’application et images Open Graph : `npm run brand:export` (voir [docs/BRAND.md](docs/BRAND.md))
 
 Le formulaire prépare un courriel à `info@canaimpex.com`. Le visiteur peut le relire et le copier avant de l’envoyer avec sa messagerie. `NEXT_PUBLIC_SITE_URL` définit l’origine canonique. Les anciennes adresses sont redirigées dans `next.config.ts` (voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
