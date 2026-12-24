@@ -54,18 +54,6 @@ export const photos = {
     fr: 'Le lac Pink, dans le parc de la Gatineau : une forêt aux couleurs d’automne se reflète dans l’eau calme',
     en: 'Pink Lake in Gatineau Park: an autumn forest reflected in calm water',
   }),
-  office: photo('tech/bureau-lumineux.webp', 1280, 853, {
-    fr: 'Un ordinateur portable sur un bureau en bois devant une fenêtre donnant sur une forêt enneigée',
-    en: 'A laptop on a wooden desk in front of a window overlooking a snowy forest',
-  }),
-  code: photo('tech/code-ecrans.webp', 1280, 853, {
-    fr: 'Du code affiché sur deux écrans, derrière un clavier rétroéclairé',
-    en: 'Code on two screens behind a backlit keyboard',
-  }),
-  aiLights: photo('tech/ia-lumieres.webp', 1280, 721, {
-    fr: 'Une grille de petites lumières bleues qui évoque un réseau de données',
-    en: 'A grid of small blue lights suggesting a data network',
-  }),
   servers: photo('tech/serveurs-cables.webp', 1920, 1280, {
     fr: 'Des câbles réseau bleus branchés à des serveurs dans une salle informatique',
     en: 'Blue network cables plugged into servers in a server room',
@@ -99,6 +87,3 @@ export const servicePhotos: Record<ServiceId, Photo> = {
     en: 'A laptop showing an analytics dashboard with charts',
   }),
 };
-
-/** Photos shown side by side under the services on the home page. */
-export const workPhotos = [photos.office, photos.code, photos.aiLights];

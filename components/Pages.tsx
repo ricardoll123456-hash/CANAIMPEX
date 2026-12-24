@@ -23,9 +23,10 @@ import {
   type Locale,
   type ServiceId,
 } from '@/lib/content';
-import { photos, servicePhotos, workPhotos, type Photo } from '@/lib/images';
+import { photos, servicePhotos, type Photo } from '@/lib/images';
 import type { LegalPage } from '@/lib/legal';
 import { ProjectForm } from '@/components/ProjectForm';
+import { ServicesRow } from '@/components/ServicesRow';
 import { ServicesScene } from '@/components/ServicesScene';
 import sceneStyles from '@/components/ServicesScene.module.css';
 
@@ -167,15 +168,7 @@ export function Home({ locale }: Language) {
             })}
           </ul>
         </ServicesScene>
-        <div className="wrap">
-          <ul className="photo-strip">
-            {workPhotos.map((photo) => (
-              <li key={photo.src}>
-                <SectionPhoto photo={photo} locale={locale} sizes="(max-width: 640px) 100vw, 380px" />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ServicesRow locale={locale} />
       </section>
 
       <section className="section tinted" id="methode" aria-labelledby="method-title">
