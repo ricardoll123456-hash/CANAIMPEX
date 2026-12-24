@@ -6,7 +6,7 @@ type Item = { file: string; title: string; body: string; alt: string };
 const work: Record<Locale, { label: string; note: string; items: Item[] }> = {
   fr: {
     label: 'Exemples de notre travail',
-    note: 'Exemples illustrés avec des données fictives.',
+    note: 'Note : données fictives',
     items: [
       {
         file: 'assistant-fr',
@@ -30,7 +30,7 @@ const work: Record<Locale, { label: string; note: string; items: Item[] }> = {
   },
   en: {
     label: 'Examples of our work',
-    note: 'Illustrated examples with fictional data.',
+    note: 'Note: fictional data',
     items: [
       {
         file: 'assistant-en',
@@ -60,6 +60,22 @@ function Visual({ file, alt }: { file: string; alt: string }) {
   );
 }
 
+/** The asterisk leads to the note in the footer (ExamplesNote) and never leaves the last word of the title. */
+function Title({ text, note }: { text: string; note: string }) {
+  const last = text.lastIndexOf(' ') + 1;
+  return (
+    <h3>
+      {text.slice(0, last)}
+      <span className={styles.last}>
+        {text.slice(last)}
+        <a className={styles.asterisk} href="#note-exemples" aria-label={note}>
+          *
+        </a>
+      </span>
+    </h3>
+  );
+}
+
 /** Under the services scene: what CANA builds, in three pictures. */
 export function ServicesRow({ locale }: { locale: Locale }) {
   const t = work[locale];
@@ -70,13 +86,12 @@ export function ServicesRow({ locale }: { locale: Locale }) {
           <li key={item.file}>
             <Visual file={item.file} alt={item.alt} />
             <div>
-              <h3>{item.title}</h3>
+              <Title text={item.title} note={t.note} />
               <p>{item.body}</p>
             </div>
           </li>
         ))}
       </ul>
-      <p className={styles.note}>{t.note}</p>
     </div>
   );
 }

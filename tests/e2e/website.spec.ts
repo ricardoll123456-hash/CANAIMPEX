@@ -325,18 +325,31 @@ test('the AI + Odoo service speaks of RAG and MCP in plain words, in French and 
 });
 
 test('under the services, three pictures show the work of CANA with fictional data, in French and English', async ({ page }) => {
-  for (const [url, lang, titles, note] of [
-    ['/', 'fr', ['Posez la question, l’assistant répond', 'Le prix change dans Odoo, l’étiquette suit', 'Votre dossier dans l’espace client'], 'Exemples illustrés avec des données fictives.'],
-    ['/en', 'en', ['Ask the question, the assistant answers', 'The price changes in Odoo, the label follows', 'Your file in the client portal'], 'Illustrated examples with fictional data.'],
+  for (const [url, lang, titles, note, other] of [
+    ['/', 'fr', ['Posez la question, l’assistant répond', 'Le prix change dans Odoo, l’étiquette suit', 'Votre dossier dans l’espace client'], '* Exemples illustrés avec des données fictives.', '/services'],
+    ['/en', 'en', ['Ask the question, the assistant answers', 'The price changes in Odoo, the label follows', 'Your file in the client portal'], '* Illustrated examples with fictional data.', '/en/services'],
   ] as const) {
     await page.goto(url);
     const row = page.getByRole('list', { name: lang === 'fr' ? 'Exemples de notre travail' : 'Examples of our work' });
-    await expect(row.locator('h3')).toHaveText([...titles]);
-    await expect(page.getByText(note)).toBeVisible();
+    await expect(row.locator('h3')).toHaveText(titles.map((title) => title + '*'));
     for (const [index, name] of ['assistant', 'etiquette', 'portail'].entries()) {
       const image = row.locator('img').nth(index);
       await expect(image).toHaveAttribute('src', new RegExp(`visuals%2F${name}-${lang}\\.webp`));
       await expect(image).toHaveAttribute('alt', /\S.{40,}/);
     }
+    // The note is said once, at the very end of the footer; each asterisk leads to it.
+    const footnote = page.locator('.site-footer .foot > :last-child');
+    await expect(footnote).toHaveText(note);
+    await expect(page.getByText(note.slice(2))).toHaveCount(1);
+    const asterisks = row.getByRole('link', { name: lang === 'fr' ? 'Note : données fictives' : 'Note: fictional data' });
+    await expect(asterisks).toHaveCount(3);
+    for (const asterisk of await asterisks.all()) await expect(asterisk).toHaveAttribute('href', '#note-exemples');
+    await asterisks.first().press('Enter');
+    await expect(footnote).toBeFocused();
+    await expect(footnote).toBeInViewport();
+    // The pictures are only on the home page, so is the note.
+    await page.goto(other);
+    await expect(page.locator('.site-footer .foot-line')).toBeVisible();
+    await expect(page.locator('#note-exemples')).toHaveCount(0);
   }
 });
