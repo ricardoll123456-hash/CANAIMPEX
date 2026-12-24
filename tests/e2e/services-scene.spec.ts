@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { href, serviceIds, services } from '../../lib/content';
-import { active, holdDownload, scene, scrollToService } from './scene';
+import { active, announceProcessor, holdDownload, scene, scrollToService } from './scene';
 
 // Home page services section: real HTML list, driven together with a 3D scene (components/ServicesScene.tsx).
 // The list, its gestures and its fallbacks. The drawing itself is tested in scene-3d.spec.ts.
@@ -66,6 +66,7 @@ test('scrolling, pointing at a title or tabbing to a link brings its service for
 for (const card of ['with', 'without'] as const) {
   test(`scrolling through the services never shifts the layout, ${card} a graphics card`, async ({ page }) => {
     if (card === 'with') await holdDownload(page);
+    else await announceProcessor(page);
     await page.addInitScript(() => {
       const log = ((window as unknown as { shifts: number[] }).shifts = []) as number[];
       new PerformanceObserver((list) => {
@@ -94,12 +95,7 @@ async function expectEveryServiceReadable(page: Page) {
 
 test('without a graphics card, the 3D is neither downloaded nor drawn, and every service is readable', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.addInitScript(() => {
-    const read = WebGL2RenderingContext.prototype.getParameter;
-    WebGL2RenderingContext.prototype.getParameter = function (name: number) {
-      return name === 0x9246 ? 'Google SwiftShader' : read.call(this, name);
-    };
-  });
+  await announceProcessor(page);
   const scripts: string[] = [];
   await page.goto('/', { waitUntil: 'networkidle' });
   page.on('request', (request) => request.resourceType() === 'script' && scripts.push(request.url()));
