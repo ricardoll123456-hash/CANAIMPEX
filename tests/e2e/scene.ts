@@ -2,18 +2,19 @@ import type { Page } from '@playwright/test';
 
 export const scene = '[data-services-scene]';
 
-/**
- * Test browsers have no graphics card and the site then shows the plain list. This makes the browser announce one,
- * so the animated layout and the scene can be tested. It changes nothing in the site.
- */
-export async function announceGraphicsCard(page: Page) {
-  await page.addInitScript(() => {
+/** Makes the browser report this WebGL renderer, whatever the machine running the tests. The site is unchanged. */
+async function announceRenderer(page: Page, renderer: string) {
+  await page.addInitScript((value) => {
     const read = WebGL2RenderingContext.prototype.getParameter;
     WebGL2RenderingContext.prototype.getParameter = function (name: number) {
-      return name === 0x9246 || name === this.RENDERER ? 'Test graphics card' : read.call(this, name);
+      return name === 0x9246 || name === this.RENDERER ? value : read.call(this, name);
     };
-  });
+  }, renderer);
 }
+/** With a graphics card: the animated layout and the scene. CI has none and would get the plain list. */
+export const announceGraphicsCard = (page: Page) => announceRenderer(page, 'Test graphics card');
+/** Without one: the plain list. A developer's computer has one and would get the scene. */
+export const announceProcessor = (page: Page) => announceRenderer(page, 'Google SwiftShader');
 
 /** Keeps the 3D file "still downloading": the list and its gestures must already work, and nothing is drawn. */
 export async function holdDownload(page: Page) {

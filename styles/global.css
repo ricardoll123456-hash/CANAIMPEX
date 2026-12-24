@@ -497,17 +497,6 @@ img {
   border-radius: var(--cig-rayon-carte);
   object-fit: cover;
 }
-.photo-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin-top: 24px;
-  padding: 0;
-  list-style: none;
-}
-.photo-strip .photo {
-  aspect-ratio: 4 / 3;
-}
 .photo-band {
   position: relative;
   margin: 0;
@@ -792,6 +781,10 @@ img {
 .foot-line {
   margin-right: auto;
 }
+.foot-note {
+  flex-basis: 100%;
+  font-size: 13px;
+}
 .foot nav {
   display: flex;
   flex-wrap: wrap;
@@ -867,8 +860,7 @@ img {
   .logo img {
     height: 38px;
   }
-  .about-grid,
-  .photo-strip {
+  .about-grid {
     grid-template-columns: 1fr;
   }
   .about-photo .photo {

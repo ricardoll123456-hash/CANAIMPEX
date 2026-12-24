@@ -6,6 +6,7 @@ import '@/styles/fonts.css';
 import '@/styles/global.css';
 import { Header, Logo } from '@/components/Header';
 import { ConsentBanner, ManageConsent } from '@/components/Consent';
+import { ExamplesNote } from '@/components/ExamplesNote';
 import { Measurement } from '@/components/Measurement';
 import { structuredData } from '@/lib/structured-data';
 import { copy, href, portalUrl, siteUrl, type Locale } from '@/lib/content';
@@ -80,6 +81,7 @@ export default async function Layout({
               {portalUrl && <a href={portalUrl}>{t.portal}</a>}
               <ManageConsent locale={locale} />
             </nav>
+            <ExamplesNote locale={locale} />
           </div>
         </footer>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(locale) }} />
