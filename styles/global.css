@@ -506,6 +506,14 @@ img {
   width: 100%;
   height: clamp(280px, 42vw, 560px);
   object-fit: cover;
+  /* Gatineau Park lookout: the river, the fields and the whole lookout wall with its two walkers. */
+  object-position: 50% 55%;
+}
+@media (min-width: 1600px) {
+  /* The band gets thinner as the screen widens: keep the river and the fields, leave out the lookout. */
+  .photo-band-image {
+    object-position: 50% 35%;
+  }
 }
 .photo-band figcaption,
 .about-photo figcaption {

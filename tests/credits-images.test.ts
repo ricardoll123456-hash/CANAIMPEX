@@ -62,7 +62,8 @@ describe('lib/images.ts', () => {
       expect(rows.has(file), file).toBe(true);
       const { width, height } = await sharp(join(root, file)).metadata();
       expect([width, height], file).toEqual([photo.width, photo.height]);
-      expect(width, file).toBeLessThanOrEqual(1920);
+      // Only the full-width photo band needs more than 1920 px (Retina and wide screens).
+      expect(width, file).toBeLessThanOrEqual(photo === photos.gatineauParkAutumn ? 3840 : 1920);
     }
   });
 
