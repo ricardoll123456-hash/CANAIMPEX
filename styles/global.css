@@ -781,6 +781,10 @@ img {
 .foot-line {
   margin-right: auto;
 }
+.foot-note {
+  flex-basis: 100%;
+  font-size: 13px;
+}
 .foot nav {
   display: flex;
   flex-wrap: wrap;
