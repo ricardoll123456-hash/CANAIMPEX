@@ -3,7 +3,8 @@ import type { Locale, ServiceId } from '@/lib/content';
 /**
  * Photos of the public pages. Every file lives in public/images and is credited in
  * docs/credits-images.md (source, author, licence); a unit test fails if one is missing.
- * Sources are WebP at most 1920 px wide; next/image serves AVIF or WebP at the right size.
+ * Sources are WebP at most 1920 px wide, except the home page's full-width photo band (3840 px, for
+ * Retina and wide screens); next/image serves AVIF or WebP at the right size.
  */
 export type Photo = {
   src: string;
@@ -41,12 +42,12 @@ export const photos = {
     { fr: 'La colline du Parlement et la rivière des Outaouais', en: 'Parliament Hill and the Ottawa River' },
   ),
   gatineauParkAutumn: photo(
-    'region/parc-gatineau-automne.webp',
-    1920,
-    1280,
+    'region/parc-gatineau-belvedere-automne.webp',
+    3840,
+    2560,
     {
-      fr: 'Un lac du parc de la Gatineau en automne, bordé d’érables orangés et d’un petit hangar à bateaux vert',
-      en: 'A lake in Gatineau Park in autumn, lined with orange maples and a small green boathouse',
+      fr: 'Vue d’automne depuis un belvédère du parc de la Gatineau : forêt rouge et orangée, champs de la vallée et rivière des Outaouais au loin',
+      en: 'Autumn view from a Gatineau Park lookout: red and orange forest, valley farmland and the Ottawa River in the distance',
     },
     { fr: 'Parc de la Gatineau, à l’automne', en: 'Gatineau Park in autumn' },
   ),

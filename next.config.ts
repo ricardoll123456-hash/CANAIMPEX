@@ -62,8 +62,9 @@ const config: NextConfig = {
   // Photos in public/images are served by next/image as AVIF (or WebP) at the width each screen needs.
   images: {
     formats: ['image/avif', 'image/webp'],
-    qualities: [70],
-    deviceSizes: [640, 828, 1080, 1280, 1600, 1920],
+    // 80 is for the full-width photo band only; 2560 and 3840 serve it sharp on wide and Retina screens.
+    qualities: [70, 80],
+    deviceSizes: [640, 828, 1080, 1280, 1600, 1920, 2560, 3840],
     imageSizes: [256, 384, 512],
     minimumCacheTTL: 31536000,
   },

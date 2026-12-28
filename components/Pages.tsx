@@ -34,6 +34,8 @@ type Language = { locale: Locale };
 const stroke = 1.75;
 /** Delivered quality for every photo: AVIF or WebP from next/image. */
 const quality = 70;
+/** Higher quality for the full-width photo band, served up to 3840 px wide (next.config.ts `qualities`). */
+const bandQuality = 80;
 
 /** Full-bleed background photo of a banner; only the page's main banner is preloaded. */
 function BannerPhoto({ photo, locale }: { photo: Photo; locale: Locale }) {
@@ -52,7 +54,19 @@ function BannerPhoto({ photo, locale }: { photo: Photo; locale: Locale }) {
 }
 
 /** Photo inside the page, below the fold: lazy-loaded, sized to its column. */
-function SectionPhoto({ photo, locale, sizes, className = 'photo' }: { photo: Photo; locale: Locale; sizes: string; className?: string }) {
+function SectionPhoto({
+  photo,
+  locale,
+  sizes,
+  className = 'photo',
+  imageQuality = quality,
+}: {
+  photo: Photo;
+  locale: Locale;
+  sizes: string;
+  className?: string;
+  imageQuality?: number;
+}) {
   return (
     <Image
       className={className}
@@ -61,7 +75,7 @@ function SectionPhoto({ photo, locale, sizes, className = 'photo' }: { photo: Ph
       width={photo.width}
       height={photo.height}
       sizes={sizes}
-      quality={quality}
+      quality={imageQuality}
     />
   );
 }
@@ -234,7 +248,7 @@ export function Home({ locale }: Language) {
 function PhotoBand({ photo, locale }: { photo: Photo; locale: Locale }) {
   return (
     <figure className="photo-band">
-      <SectionPhoto photo={photo} locale={locale} sizes="100vw" className="photo-band-image" />
+      <SectionPhoto photo={photo} locale={locale} sizes="100vw" className="photo-band-image" imageQuality={bandQuality} />
       {photo.caption && <figcaption>{photo.caption[locale]}</figcaption>}
     </figure>
   );
