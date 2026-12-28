@@ -13,3 +13,6 @@ artifacts/
 
 .agents/
 skills-lock.json
+
+# Rapports /seo audit : jamais dans ce dépôt public
+/*-audit/
