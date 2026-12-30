@@ -5,8 +5,9 @@ import {
   alternates,
   copy,
   href,
-  pageTitles,
+  pageDescriptions,
   pageFromSlug,
+  pageTitles,
   publicPages,
   routes,
   serviceIds,
@@ -43,6 +44,8 @@ function titleFor(locale: Locale, page: PageKey) {
 
 function descriptionFor(locale: Locale, page: PageKey) {
   const t = copy[locale];
+  const short = pageDescriptions[locale][page];
+  if (short) return short;
   return {
     home: t.description,
     services: t.servicesPageLead,

@@ -452,6 +452,22 @@ export const pageTitles: Record<Locale, Partial<Record<PageKey, string>>> = {
   },
 };
 
+/** Search-result descriptions, about 150 characters, for the pages whose introduction is longer than that. */
+export const pageDescriptions: Record<Locale, Partial<Record<PageKey, string>>> = {
+  fr: {
+    about:
+      'Cana Impex, à Gatineau, offre aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur et un prix fixe.',
+    privacy:
+      'Quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment exercer vos droits selon la Loi 25 du Québec.',
+  },
+  en: {
+    about:
+      'Cana Impex, in Gatineau, gives small and mid-sized businesses in Québec and Canada big-company technology, with one point of contact and a fixed price.',
+    privacy:
+      'What personal information Cana Impex Group Inc. collects, why, and how you can exercise your rights under Québec’s Law 25.',
+  },
+};
+
 /**
  * Testimonial slot: stays empty until a real client gives written permission to be quoted.
  * Never fill it with invented content.

@@ -95,6 +95,8 @@ test('every page has its own descriptive title and heading, short enough for sea
     expect(title.length, title).toBeLessThanOrEqual(65);
     expect(seen.has(title), title).toBe(false);
     seen.add(title);
+    const description = await page.locator('meta[name=description]').getAttribute('content');
+    expect(description!.length, url + ' ' + description).toBeLessThanOrEqual(160);
     if (/conditions|confidentialite|terms|privacy/.test(url)) continue;
     expect(title, url).toMatch(/Odoo|Gatineau/);
     await expect(page.locator('h1'), url).toContainText(/Odoo|Gatineau/);
