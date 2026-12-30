@@ -49,6 +49,28 @@ for (const [locale, paths] of Object.entries(pages)) {
   }
 }
 
+test('the language link leads to the same page in the other language, even in a new tab', async ({ page, request }) => {
+  for (const [from, to] of [
+    [pages.fr, pages.en],
+    [pages.en, pages.fr],
+  ]) {
+    for (const [index, url] of from.entries()) {
+      // As served, before any script: what a right click, a middle click or a search engine follows.
+      const html = await (await request.get(url)).text();
+      const link = html.match(/<a [^>]*class="lang"[^>]*>/)?.[0] ?? '';
+      expect(link.match(/ href="([^"]*)"/)?.[1], url).toBe(to[index]);
+      await page.goto(url);
+      await expect(page.locator('header .lang'), url).toHaveAttribute('href', to[index]);
+    }
+  }
+  await page.goto('/services');
+  const [tab] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.locator('header .lang').click({ button: 'middle' }),
+  ]);
+  await expect(tab).toHaveURL(/\/en\/services$/);
+});
+
 test('home presents the brand slogan, six services, the method and clear pricing', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText('La techno des grands, à la taille des PME.');

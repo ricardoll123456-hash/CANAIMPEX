@@ -16,8 +16,9 @@ export function Logo({ locale }: { locale: Locale }) {
   );
 }
 
+/** The page behind an address. Pre-rendered French pages see their internal address, /fr/... (proxy.ts). */
 export function currentPage(pathname: string, locale: Locale): PageKey {
-  const slug = pathname.replace(/^\/en(?=\/|$)/, '').replace(/^\//, '').replace(/\/$/, '');
+  const slug = pathname.replace(/^\/(fr|en)(?=\/|$)/, '').replace(/^\//, '').replace(/\/$/, '');
   return pageFromSlug(locale, slug) ?? 'home';
 }
 
