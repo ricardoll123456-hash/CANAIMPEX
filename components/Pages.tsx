@@ -120,9 +120,8 @@ export function Home({ locale }: Language) {
       <section className="hero">
         <BannerPhoto photo={photos.parliamentFromGatineau} locale={locale} />
         <div className="wrap hero-text">
-          <h1>
-            {t.slogan} <em>{t.sloganAccent}</em>
-          </h1>
+          <Heading level={1} text={t.homeTitle} accent={t.homeAccent} />
+          <p className="hero-slogan">{t.slogan + ' ' + t.sloganAccent}</p>
           <p className="hero-lead">{t.lead}</p>
           <div className="buttons">
             <Pill to={href(locale, 'contact')}>{t.talk}</Pill>
@@ -281,7 +280,7 @@ export function ServicesPage({ locale }: Language) {
   const t = copy[locale];
   return (
     <main id="main">
-      <PageHead title={t.servicesPageTitle} lead={t.servicesPageLead} photo={photos.servers} locale={locale} />
+      <PageHead title={t.servicesPageTitle} accent={t.servicesPageAccent} lead={t.servicesPageLead} photo={photos.servers} locale={locale} />
       <div className="wrap service-list">
         {serviceIds.map((id) => {
           const Icon = icons[id];

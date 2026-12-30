@@ -240,12 +240,14 @@ export const copy = {
     footerNav: 'Liens du pied de page',
     switchLabel: 'Read in English',
     location: 'Gatineau · Région de la capitale nationale',
+    homeTitle: 'Odoo, IA et cybersécurité',
+    homeAccent: 'pour les PME, à Gatineau.',
     slogan: 'La techno des grands,',
     sloganAccent: 'à la taille des PME.',
     support: 'Un seul interlocuteur. Zéro jargon.',
     description:
       'Odoo, IA, cybersécurité et automatisation en magasin pour les PME du Québec et du Canada. Un seul interlocuteur et un prix fixe chaque mois.',
-    lead: 'Odoo, IA, cybersécurité et automatisation en magasin. Un seul interlocuteur, aucun jargon et un prix fixe chaque mois.',
+    lead: 'Six services pour les PME du Québec et du Canada, avec un seul interlocuteur, aucun jargon et un prix fixe chaque mois.',
     talk: 'Parlons de votre projet',
     seePricing: 'Comment fonctionne le prix',
     servicesLabel: 'Nos services',
@@ -287,13 +289,14 @@ export const copy = {
     ctaTitle: 'Une heure pour voir',
     ctaAccent: 'ce qu’on peut simplifier.',
     ctaLead: 'Décrivez-nous votre situation. Nous vous répondons par courriel pour fixer une rencontre.',
-    servicesPageTitle: 'Nos services',
+    servicesPageTitle: 'Services Odoo, IA et cybersécurité',
+    servicesPageAccent: 'pour les PME.',
     servicesPageLead:
       'Odoo, intelligence artificielle, cybersécurité, magasin et marketing : six services pour les PME, avec un seul interlocuteur.',
     includes: 'Ce qui est compris',
     askAbout: 'Parler de ce service',
-    aboutTitle: 'La technologie des grandes entreprises,',
-    aboutAccent: 'pour les PME.',
+    aboutTitle: 'Services numériques pour les PME,',
+    aboutAccent: 'à Gatineau.',
     aboutLead:
       'Cana Impex Group inc. est une entreprise de Gatineau, dans la Région de la capitale nationale. Nous donnons aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
     missionLabel: 'Notre mission',
@@ -310,8 +313,8 @@ export const copy = {
       { title: 'Fiabilité', body: 'Nous faisons ce qui est prévu, et nous vous disons où nous en sommes.' },
       { title: 'Proximité', body: 'Un interlocuteur d’ici, qui connaît votre entreprise et répond à vos questions.' },
     ],
-    contactTitle: 'Parlons de',
-    contactAccent: 'votre projet.',
+    contactTitle: 'Parlons de votre projet',
+    contactAccent: 'Odoo, IA ou cybersécurité.',
     contactLead:
       'Décrivez votre besoin, puis relisez votre demande avant de l’envoyer avec votre messagerie. Vous pouvez aussi nous écrire directement.',
     emailLabel: 'Courriel',
@@ -343,12 +346,14 @@ export const copy = {
     footerNav: 'Footer links',
     switchLabel: 'Lire en français',
     location: 'Gatineau · National Capital Region',
+    homeTitle: 'Odoo, AI and cybersecurity',
+    homeAccent: 'for small business in Gatineau.',
     slogan: 'Big-company tech,',
     sloganAccent: 'sized for small business.',
     support: 'One point of contact. Zero jargon.',
     description:
       'Odoo, AI, cybersecurity and in-store automation for small and mid-sized businesses in Québec and Canada. One point of contact and a fixed monthly price.',
-    lead: 'Odoo, AI, cybersecurity and in-store automation. One point of contact, no jargon and a fixed price every month.',
+    lead: 'Six services for small and mid-sized businesses in Québec and Canada, with one point of contact, no jargon and a fixed price every month.',
     talk: 'Tell us about your project',
     seePricing: 'How pricing works',
     servicesLabel: 'Our services',
@@ -390,13 +395,14 @@ export const copy = {
     ctaTitle: 'One hour to see',
     ctaAccent: 'what we can simplify.',
     ctaLead: 'Tell us about your situation. We will reply by email to set up a meeting.',
-    servicesPageTitle: 'Our services',
+    servicesPageTitle: 'Odoo, AI and cybersecurity services',
+    servicesPageAccent: 'for small business.',
     servicesPageLead:
       'Odoo, artificial intelligence, cybersecurity, retail and marketing: six services for small and mid-sized businesses, with one point of contact.',
     includes: 'What is included',
     askAbout: 'Discuss this service',
-    aboutTitle: 'Big-company technology,',
-    aboutAccent: 'for small business.',
+    aboutTitle: 'Digital services for small business,',
+    aboutAccent: 'in Gatineau.',
     aboutLead:
       'Cana Impex Group Inc. is a Gatineau company in the National Capital Region. We give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',
     missionLabel: 'Our mission',
@@ -413,8 +419,8 @@ export const copy = {
       { title: 'Reliability', body: 'We do what was planned, and we tell you where things stand.' },
       { title: 'Proximity', body: 'A local point of contact who knows your business and answers your questions.' },
     ],
-    contactTitle: 'Tell us about',
-    contactAccent: 'your project.',
+    contactTitle: 'Tell us about your project:',
+    contactAccent: 'Odoo, AI or cybersecurity.',
     contactLead:
       'Describe what you need, then review your request before sending it through your email app. You can also write to us directly.',
     emailLabel: 'Email',
@@ -429,6 +435,22 @@ export const copy = {
     notFoundBody: 'This page does not exist or has moved.',
   },
 } as const;
+
+/** Browser and search-result titles. The legal pages and the request status keep their heading followed by the full name. */
+export const pageTitles: Record<Locale, Partial<Record<PageKey, string>>> = {
+  fr: {
+    home: 'Odoo, IA et cybersécurité pour PME à Gatineau | Cana Impex',
+    services: 'Services Odoo, IA et cybersécurité pour PME | Cana Impex',
+    about: 'À propos : services numériques à Gatineau | Cana Impex',
+    contact: 'Nous joindre : Odoo, IA et sécurité à Gatineau | Cana Impex',
+  },
+  en: {
+    home: 'Odoo, AI and cybersecurity for SMBs in Gatineau | Cana Impex',
+    services: 'Odoo, AI and cybersecurity services for SMBs | Cana Impex',
+    about: 'About us: digital services in Gatineau | Cana Impex',
+    contact: 'Contact us: Odoo, AI and security in Gatineau | Cana Impex',
+  },
+};
 
 /**
  * Testimonial slot: stays empty until a real client gives written permission to be quoted.

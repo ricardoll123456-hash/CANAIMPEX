@@ -36,7 +36,7 @@ export function structuredData(locale: Locale) {
     availableLanguage: ['fr-CA', 'en-CA'],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: t.servicesPageTitle,
+      name: t.servicesLabel,
       itemListElement: serviceIds.map((id) => ({
         '@type': 'Offer',
         itemOffered: {

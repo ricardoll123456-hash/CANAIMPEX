@@ -5,6 +5,7 @@ import {
   alternates,
   copy,
   href,
+  pageTitles,
   pageFromSlug,
   publicPages,
   routes,
@@ -33,17 +34,11 @@ function resolve(locale: Locale, slug: string[] = []): PageKey | undefined {
   return pageFromSlug(locale, slug[0] ?? '');
 }
 
+/** Full title of the page, or its heading alone for the pages the layout completes with the company name. */
 function titleFor(locale: Locale, page: PageKey) {
-  const t = copy[locale];
-  return {
-    home: null,
-    services: t.servicesPageTitle,
-    about: t.about,
-    contact: t.contact,
-    terms: terms[locale].title,
-    privacy: privacy[locale].title,
-    received: t.receivedTitle,
-  }[page];
+  const full = pageTitles[locale][page];
+  if (full) return { absolute: full };
+  return page === 'terms' ? terms[locale].title : page === 'privacy' ? privacy[locale].title : copy[locale].receivedTitle;
 }
 
 function descriptionFor(locale: Locale, page: PageKey) {
@@ -67,10 +62,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = copy[locale];
   const title = titleFor(locale, page);
   const description = descriptionFor(locale, page);
+  const shareTitle = typeof title === 'string' ? title : title.absolute;
   const slogan = t.slogan + ' ' + t.sloganAccent;
   const url = href(locale, page);
   return {
-    title: title ?? { absolute: t.name + ' · ' + slogan },
+    title,
     description,
     alternates: { canonical: url, languages: alternates(page) },
     openGraph: {
@@ -78,12 +74,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: t.name,
       locale: locale === 'fr' ? 'fr_CA' : 'en_CA',
       alternateLocale: locale === 'fr' ? 'en_CA' : 'fr_CA',
-      title: title ? title + ' · ' + slogan : slogan,
+      title: shareTitle,
       description,
       url,
       images: [{ url: '/brand/og-' + locale + '.jpg', width: 1200, height: 630, alt: slogan }],
     },
-    twitter: { card: 'summary_large_image', title: title ?? slogan, description },
+    twitter: { card: 'summary_large_image', title: shareTitle, description },
     robots: process.env.VERCEL_ENV === 'preview' ? { index: false, follow: false } : undefined,
   };
 }

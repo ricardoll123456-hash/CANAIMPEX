@@ -73,15 +73,32 @@ test('the language link leads to the same page in the other language, even in a 
 
 test('home presents the brand slogan, six services, the method and clear pricing', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText('La techno des grands, à la taille des PME.');
+  await expect(page.locator('h1')).toHaveText('Odoo, IA et cybersécurité pour les PME, à Gatineau.');
+  await expect(page.locator('.hero-slogan')).toHaveText('La techno des grands, à la taille des PME.');
   await expect(page.locator('.services-grid > li')).toHaveCount(6);
   await expect(page.locator('#methode .steps > li')).toHaveCount(3);
   await expect(page.locator('#prix')).toContainText('Prix clair');
   await expect(page.getByRole('link', { name: 'Parlons de votre projet' }).first()).toHaveAttribute('href', '/nous-joindre');
   await expect(page.getByRole('link', { name: 'Comment fonctionne le prix' })).toHaveAttribute('href', '/#prix');
   await page.goto('/en');
-  await expect(page.locator('h1')).toHaveText('Big-company tech, sized for small business.');
+  await expect(page.locator('h1')).toHaveText('Odoo, AI and cybersecurity for small business in Gatineau.');
+  await expect(page.locator('.hero-slogan')).toHaveText('Big-company tech, sized for small business.');
   await expect(page.getByRole('link', { name: 'How pricing works' })).toHaveAttribute('href', '/en#prix');
+});
+
+test('every page has its own descriptive title and heading, short enough for search results', async ({ page }) => {
+  const seen = new Set<string>();
+  for (const url of [...pages.fr, ...pages.en]) {
+    await page.goto(url);
+    const title = await page.title();
+    expect(title, url).toMatch(/ \| Cana Impex/);
+    expect(title.length, title).toBeLessThanOrEqual(65);
+    expect(seen.has(title), title).toBe(false);
+    seen.add(title);
+    if (/conditions|confidentialite|terms|privacy/.test(url)) continue;
+    expect(title, url).toMatch(/Odoo|Gatineau/);
+    await expect(page.locator('h1'), url).toContainText(/Odoo|Gatineau/);
+  }
 });
 
 test('no page promises a team or identical prices on the shelf and at checkout', async ({ page }) => {
