@@ -95,6 +95,10 @@ test('the Odoo page exists in French only: reachable, honest, described to searc
   // Fresh load: metadata as served.
   await page.goto('/services/odoo');
   expect(new URL((await page.locator('link[rel=canonical]').getAttribute('href'))!).pathname).toBe('/services/odoo');
+  // The contract sets the term, the notice and price changes: the page (text, meta tags, JSON-LD) announces none of them.
+  for (const part of [await page.locator('main').innerHTML(), await page.locator('head').innerHTML()]) {
+    expect(part).not.toMatch(/12 mois|30 jours|prix fixe|prix est fixe/i);
+  }
   await expect(page.locator('link[hreflang]')).toHaveCount(0);
   await expect(page.locator('meta[property="og:locale:alternate"]')).toHaveCount(0);
   const graph = JSON.parse((await page.locator('main script[type="application/ld+json"]').textContent())!)['@graph'];

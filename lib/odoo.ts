@@ -6,7 +6,7 @@
 export const odooPage = {
   title: 'Soutien et intégration Odoo',
   accent: 'à Gatineau',
-  lead: 'Implantation, configuration et soutien d’Odoo pour les PME de la Région de la capitale nationale, avec un seul interlocuteur et un prix fixe chaque mois.',
+  lead: 'Implantation, configuration et soutien d’Odoo pour les PME de la Région de la capitale nationale, avec un seul interlocuteur et un prix mensuel par écrit.',
   independent: 'Entreprise indépendante, non partenaire officielle d’Odoo.',
   startLabel: 'Votre point de départ',
   startTitle: 'Nouveau ou déjà en place,',
@@ -36,7 +36,7 @@ export const odooPage = {
     },
     {
       title: 'On écrit le plan',
-      body: 'Les modules, les données à migrer, les branchements, le calendrier et le prix fixe sont par écrit avant de commencer.',
+      body: 'Les modules, les données à migrer, les branchements, le calendrier et le prix sont par écrit avant de commencer.',
     },
     {
       title: 'On configure et on migre',
@@ -59,7 +59,7 @@ export const odooPage = {
     {
       question: 'Combien coûte le service ?',
       answer:
-        'Le prix est fixe et mensuel. Il dépend des services choisis et il est confirmé par écrit avant de commencer. Les taxes sont en sus.',
+        'Le prix de votre forfait est mensuel. Il dépend des services choisis et il est fixé par écrit dans votre contrat, qui dit aussi si et comment il peut changer. Les taxes sont en sus.',
     },
     {
       question: 'Qui détient les licences Odoo ?',
@@ -67,7 +67,8 @@ export const odooPage = {
     },
     {
       question: 'Quelle est la durée du contrat ?',
-      answer: 'Le contrat est de 12 mois, avec un préavis écrit de 30 jours pour y mettre fin ou ne pas le renouveler.',
+      answer:
+        'La durée, le renouvellement, le préavis et les conditions d’une fin anticipée sont écrits dans votre contrat. Vous les connaissez avant de signer.',
     },
   ],
 } as const;
