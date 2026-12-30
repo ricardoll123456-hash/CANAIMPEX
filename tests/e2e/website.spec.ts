@@ -17,6 +17,10 @@ const pages = {
   en: ['/en', '/en/services', '/en/about', '/en/contact', '/en/terms', '/en/privacy'],
 };
 
+/** Pages that exist in French only. */
+const frenchOnly = ['/services/odoo'];
+const everyPage = [...pages.fr, ...pages.en, ...frenchOnly];
+
 for (const [locale, paths] of Object.entries(pages)) {
   for (const [index, url] of paths.entries()) {
     test(`${locale} ${url} loads with localized SEO, navigation and no serious accessibility issue`, async ({
@@ -71,6 +75,50 @@ test('the language link leads to the same page in the other language, even in a 
   await expect(tab).toHaveURL(/\/en\/services$/);
 });
 
+test('the Odoo page exists in French only: reachable, honest, described to search engines, with a sound English link', async ({ page, request }) => {
+  await page.goto('/');
+  await page.locator('.services-grid').getByRole('link', { name: /Soutien et intégration Odoo/ }).click();
+  await expect(page).toHaveURL(/\/services\/odoo$/);
+  await page.goto('/services');
+  await page.locator('#odoo').getByRole('link', { name: 'Soutien et intégration Odoo à Gatineau' }).click();
+  await expect(page).toHaveURL(/\/services\/odoo$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+  await expect(page.locator('h1')).toHaveText('Soutien et intégration Odoo à Gatineau');
+  await expect(page.locator('.page-head')).toContainText('non partenaire officielle d’Odoo');
+  await expect(page.locator('main')).toContainText('Elle n’est ni partenaire officielle d’Odoo ni certifiée par Odoo.');
+  await expect(page.locator('main').getByRole('link', { name: 'Parlons de votre projet' }).first()).toHaveAttribute('href', '/nous-joindre?service=odoo');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  }
+
+  // Fresh load: metadata as served.
+  await page.goto('/services/odoo');
+  expect(new URL((await page.locator('link[rel=canonical]').getAttribute('href'))!).pathname).toBe('/services/odoo');
+  await expect(page.locator('link[hreflang]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:locale:alternate"]')).toHaveCount(0);
+  const graph = JSON.parse((await page.locator('main script[type="application/ld+json"]').textContent())!)['@graph'];
+  const organization = JSON.parse((await page.locator('body > script[type="application/ld+json"]').textContent())!)['@graph'][0];
+  expect(graph[0]).toMatchObject({ '@type': 'Service', provider: { '@id': organization['@id'] } });
+  expect(graph[1].itemListElement.map((crumb: { item: string }) => new URL(crumb.item).pathname)).toEqual(['/', '/services', '/services/odoo']);
+
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const entry = sitemap.split('<url>').filter((block) => block.includes('/services/odoo'));
+  expect(entry).toHaveLength(1);
+  expect(entry[0]).not.toContain('hreflang');
+
+  // English button: the Odoo section of the English Services page, whatever the anchor or query in the address.
+  const served = await (await request.get('/services/odoo')).text();
+  expect(served.match(/<a [^>]*class="lang"[^>]*>/)?.[0]).toContain(' href="/en/services#odoo"');
+  await page.goto('/services/odoo?source=test#main');
+  await page.locator('header .lang').click();
+  await expect(page).toHaveURL(/\/en\/services\?source=test#odoo$/);
+  await expect(page.locator('#odoo')).toBeInViewport();
+  const english = await request.get('/en/services/odoo', { maxRedirects: 0 });
+  expect(english.status()).toBe(307);
+  expect(english.headers().location).toMatch(/\/en\/services#odoo$/);
+});
+
 test('home presents the brand slogan, six services, the method and clear pricing', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText('Odoo, IA et cybersécurité pour les PME, à Gatineau.');
@@ -88,7 +136,7 @@ test('home presents the brand slogan, six services, the method and clear pricing
 
 test('every page has its own descriptive title and heading, short enough for search results', async ({ page }) => {
   const seen = new Set<string>();
-  for (const url of [...pages.fr, ...pages.en]) {
+  for (const url of everyPage) {
     await page.goto(url);
     const title = await page.title();
     expect(title, url).toMatch(/ \| Cana Impex/);
@@ -104,17 +152,17 @@ test('every page has its own descriptive title and heading, short enough for sea
 });
 
 test('no page promises a team or identical prices on the shelf and at checkout', async ({ page }) => {
-  for (const url of [...pages.fr, ...pages.en]) {
+  for (const url of everyPage) {
     await page.goto(url);
     // Visible text, meta tags and JSON-LD. “Votre équipe” and “your team” are the client's own.
     const html = await page.content();
-    expect(html, url).not.toMatch(/(une|seule|notre) équipe|équipe d[’']ici|(by a|one|local|our) team/i);
+    expect(html, url).not.toMatch(/(une|seule|notre) équipe|équipe d[’']ici|\b(by a|one|local|our) team/i);
     expect(html, url).not.toMatch(/correspond au prix en caisse|matches the price at checkout/i);
   }
 });
 
 test('no retired vehicle-export content or price appears on any page', async ({ page }) => {
-  for (const url of [...pages.fr, ...pages.en]) {
+  for (const url of everyPage) {
     await page.goto(url);
     const text = (await page.locator('body').innerText()).toLowerCase();
     for (const word of ['automobile', 'véhicule', 'vehicle', 'automotive', 'exportation', '$']) {
@@ -125,14 +173,14 @@ test('no retired vehicle-export content or price appears on any page', async ({ 
 
 test('every page places the company in Gatineau, National Capital Region, and never in Montréal', async ({ page }) => {
   const where = { fr: 'Gatineau · Région de la capitale nationale', en: 'Gatineau · National Capital Region' };
-  for (const [locale, paths] of Object.entries(pages) as ['fr' | 'en', string[]][]) {
+  for (const [locale, paths] of [...Object.entries(pages), ['fr', frenchOnly]] as ['fr' | 'en', string[]][]) {
     for (const url of paths) {
       await page.goto(url);
       // Visible text, title, meta tags (description, Open Graph, Twitter) and JSON-LD.
       const html = await page.content();
       expect(html, url).not.toMatch(/montr[eé]al|montr&eacute;al/i);
       await expect(page.locator('.site-footer .foot-line'), url).toContainText(where[locale]);
-      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      const data = JSON.parse((await page.locator('body > script[type="application/ld+json"]').textContent())!);
       const service = data['@graph'].find((node: { '@type': string }) => node['@type'] === 'ProfessionalService');
       expect(service.address).toMatchObject({ addressLocality: 'Gatineau', addressRegion: 'QC', addressCountry: 'CA' });
       expect(service.areaServed.map((area: { name: string }) => area.name)).toEqual([
@@ -154,11 +202,11 @@ test('every page places the company in Gatineau, National Capital Region, and ne
 });
 
 test('every page uses info@canaimpex.com and never the former Gmail address', async ({ page }) => {
-  for (const [locale, paths] of Object.entries(pages) as ['fr' | 'en', string[]][]) {
+  for (const [locale, paths] of [...Object.entries(pages), ['fr', frenchOnly]] as ['fr' | 'en', string[]][]) {
     for (const url of paths) {
       await page.goto(url);
       expect(await page.content(), url).not.toMatch(/canaimpexgroup|gmail/i);
-      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      const data = JSON.parse((await page.locator('body > script[type="application/ld+json"]').textContent())!);
       const emails = data['@graph']
         .filter((n: { '@type': string }) => ['Organization', 'ProfessionalService'].includes(n['@type']))
         .map((n: { email: string }) => n.email);
@@ -252,7 +300,7 @@ test('mobile menu opens and navigates without horizontal overflow', async ({ pag
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Navigation principale' }).getByText('À propos').click();
   await expect(page).toHaveURL(/\/a-propos$/);
-  for (const path of [...pages.fr, ...pages.en]) {
+  for (const path of everyPage) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
@@ -264,6 +312,9 @@ test('former addresses redirect permanently; sitemap, robots and manifest are cu
     ['/fr/contact', '/nous-joindre'],
     ['/fr/digital', '/services'],
     ['/fr/automobile', '/'],
+    ['/fr/services/odoo', '/services/odoo'],
+    ['/services/suv', '/en'],
+    ['/services/odoo/suv', '/en'],
     ['/fr/vehicles/suv', '/'],
     ['/contact', '/en/contact'],
     ['/privacy', '/en/privacy'],
@@ -317,7 +368,7 @@ test('consent banner loads nothing optional before a choice and can be reopened'
 
 // Photos: every image loads (no broken image, no JS error) on the main pages, on desktop and mobile, in French and English.
 const photoPages = {
-  fr: ['/', '/services', '/a-propos', '/nous-joindre'],
+  fr: ['/', '/services', '/services/odoo', '/a-propos', '/nous-joindre'],
   en: ['/en', '/en/services', '/en/about', '/en/contact'],
 };
 for (const viewport of [

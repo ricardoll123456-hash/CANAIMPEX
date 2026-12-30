@@ -16,7 +16,9 @@ import {
 import {
   copy,
   email,
+  hasPage,
   href,
+  serviceHref,
   serviceIds,
   services,
   testimonial,
@@ -24,6 +26,7 @@ import {
   type ServiceId,
 } from '@/lib/content';
 import { photos, servicePhotos, type Photo } from '@/lib/images';
+import { odooPage } from '@/lib/odoo';
 import type { LegalPage } from '@/lib/legal';
 import { ProjectForm } from '@/components/ProjectForm';
 import { ServicesRow } from '@/components/ServicesRow';
@@ -52,7 +55,7 @@ function BannerPhoto({ photo, locale }: { photo: Photo; locale: Locale }) {
 }
 
 /** Photo inside the page, below the fold: lazy-loaded, sized to its column. */
-function SectionPhoto({ photo, locale, sizes, className = 'photo' }: { photo: Photo; locale: Locale; sizes: string; className?: string }) {
+export function SectionPhoto({ photo, locale, sizes, className = 'photo' }: { photo: Photo; locale: Locale; sizes: string; className?: string }) {
   return (
     <Image
       className={className}
@@ -93,7 +96,7 @@ export function Pill({
   );
 }
 
-function Heading({
+export function Heading({
   level = 2,
   text,
   accent,
@@ -157,7 +160,7 @@ export function Home({ locale }: Language) {
                   <Icon size={28} strokeWidth={stroke} aria-hidden="true" className={sceneStyles.icon} />
                   <h3>{service.title}</h3>
                   <p>{service.summary}</p>
-                  <Link className={sceneStyles.link} href={href(locale, 'services', id)}>
+                  <Link className={sceneStyles.link} href={serviceHref(locale, id)}>
                     {t.learnMore}
                     <span className="visually-hidden">{(locale === 'fr' ? '\u00a0: ' : ': ') + service.title}</span>
                     <ArrowUpRight size={16} strokeWidth={stroke} aria-hidden="true" />
@@ -252,25 +255,31 @@ export function CallToAction({ locale }: Language) {
   );
 }
 
-function PageHead({
+export function PageHead({
   title,
   accent,
   lead,
   photo,
   locale,
+  above,
+  children,
 }: {
   title: string;
   accent?: string;
   lead: string;
   photo?: Photo;
   locale?: Locale;
+  above?: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
     <section className={photo ? 'page-head with-photo' : 'page-head'}>
       {photo && locale && <BannerPhoto photo={photo} locale={locale} />}
       <div className="wrap">
+        {above}
         {accent ? <Heading level={1} text={title} accent={accent} /> : <h1>{title}</h1>}
         <p>{lead}</p>
+        {children}
       </div>
     </section>
   );
@@ -299,6 +308,13 @@ export function ServicesPage({ locale }: Language) {
                 {service.subtitle && <p className="service-subtitle">{service.subtitle}</p>}
                 <p>{service.intro}</p>
                 <p className="benefit">{service.benefit}</p>
+                {id === 'odoo' && hasPage(locale, 'odoo') && (
+                  <p className="service-more">
+                    <Link className="text-link" href={href(locale, 'odoo')}>
+                      {odooPage.title + ' ' + odooPage.accent}
+                    </Link>
+                  </p>
+                )}
               </div>
               <div>
                 <h3>{t.includes}</h3>

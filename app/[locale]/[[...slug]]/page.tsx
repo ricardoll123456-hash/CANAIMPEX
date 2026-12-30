@@ -4,6 +4,7 @@ import { About, Contact, Home, Legal, Received, ServicesPage } from '@/component
 import {
   alternates,
   copy,
+  hasPage,
   href,
   pageDescriptions,
   pageFromSlug,
@@ -15,6 +16,8 @@ import {
   type PageKey,
   type ServiceId,
 } from '@/lib/content';
+import { OdooPage } from '@/components/OdooPage';
+import { odooPage } from '@/lib/odoo';
 import { privacy, terms } from '@/lib/legal';
 
 type Props = {
@@ -24,15 +27,13 @@ type Props = {
 
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const locale: Locale = params.locale === 'en' ? 'en' : 'fr';
-  return [...publicPages, 'received' as const].map((page) => {
-    const slug = routes[page][locale];
-    return { slug: slug ? [slug] : [] };
-  });
+  return [...publicPages, 'received' as const]
+    .filter((page) => hasPage(locale, page))
+    .map((page) => ({ slug: routes[page][locale]?.split('/').filter(Boolean) ?? [] }));
 }
 
 function resolve(locale: Locale, slug: string[] = []): PageKey | undefined {
-  if (slug.length > 1) return undefined;
-  return pageFromSlug(locale, slug[0] ?? '');
+  return pageFromSlug(locale, slug.join('/'));
 }
 
 /** Full title of the page, or its heading alone for the pages the layout completes with the company name. */
@@ -49,6 +50,7 @@ function descriptionFor(locale: Locale, page: PageKey) {
   return {
     home: t.description,
     services: t.servicesPageLead,
+    odoo: odooPage.lead,
     about: t.aboutLead,
     contact: t.contactLead,
     terms: terms[locale].lead,
@@ -76,7 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       siteName: t.name,
       locale: locale === 'fr' ? 'fr_CA' : 'en_CA',
-      alternateLocale: locale === 'fr' ? 'en_CA' : 'fr_CA',
+      alternateLocale: Object.keys(alternates(page)).length ? (locale === 'fr' ? 'en_CA' : 'fr_CA') : undefined,
       title: shareTitle,
       description,
       url,
@@ -97,6 +99,8 @@ export default async function Page({ params, searchParams }: Props) {
       return <Home locale={locale} />;
     case 'services':
       return <ServicesPage locale={locale} />;
+    case 'odoo':
+      return <OdooPage />;
     case 'about':
       return <About locale={locale} />;
     case 'terms':

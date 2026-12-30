@@ -19,13 +19,21 @@ export const routes = {
   terms: { fr: 'conditions', en: 'terms' },
   privacy: { fr: 'confidentialite', en: 'privacy' },
   received: { fr: 'demande-recue', en: 'request-received' },
+  // French only for now: give it an English address here once the English text exists.
+  odoo: { fr: 'services/odoo', en: null },
 } as const;
 export type PageKey = keyof typeof routes;
 /** Pages listed in the sitemap and pre-rendered. */
-export const publicPages: PageKey[] = ['home', 'services', 'about', 'contact', 'terms', 'privacy'];
+export const publicPages: PageKey[] = ['home', 'services', 'odoo', 'about', 'contact', 'terms', 'privacy'];
 
-export function href(locale: Locale, page: PageKey = 'home', hash = '') {
+export function hasPage(locale: Locale, page: PageKey) {
+  return routes[page][locale] !== null;
+}
+
+export function href(locale: Locale, page: PageKey = 'home', hash = ''): string {
   const slug = routes[page][locale];
+  // A service page not translated yet: its section of the Services page says the same in short.
+  if (slug === null) return href(locale, 'services', page);
   const base = locale === 'fr' ? '/' + slug : '/en' + (slug ? '/' + slug : '');
   return base + (hash ? '#' + hash : '');
 }
@@ -34,8 +42,9 @@ export function pageFromSlug(locale: Locale, slug: string): PageKey | undefined 
   return (Object.keys(routes) as PageKey[]).find((key) => routes[key][locale] === slug);
 }
 
-/** Alternate links for a page: French is the default language. */
-export function alternates(page: PageKey) {
+/** Alternate links for a page: French is the default language. A page in one language has none. */
+export function alternates(page: PageKey): Record<string, string> {
+  if (!locales.every((locale) => hasPage(locale, page))) return {};
   return {
     'fr-CA': href('fr', page),
     'en-CA': href('en', page),
@@ -45,6 +54,11 @@ export function alternates(page: PageKey) {
 
 export const serviceIds = ['odoo', 'ia', 'formation', 'cyber', 'magasin', 'marketing'] as const;
 export type ServiceId = (typeof serviceIds)[number];
+
+/** Where to read about a service: its own page when it has one in this language, else its section of the Services page. */
+export function serviceHref(locale: Locale, id: ServiceId) {
+  return id === 'odoo' ? href(locale, 'odoo') : href(locale, 'services', id);
+}
 
 type Service = {
   title: string;
@@ -441,6 +455,7 @@ export const pageTitles: Record<Locale, Partial<Record<PageKey, string>>> = {
   fr: {
     home: 'Odoo, IA et cybersécurité pour PME à Gatineau | Cana Impex',
     services: 'Services Odoo, IA et cybersécurité pour PME | Cana Impex',
+    odoo: 'Soutien et intégration Odoo à Gatineau | Cana Impex',
     about: 'À propos : services numériques à Gatineau | Cana Impex',
     contact: 'Nous joindre : Odoo, IA et sécurité à Gatineau | Cana Impex',
   },
