@@ -60,7 +60,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
   fr: {
     odoo: {
       title: 'Soutien et intégration Odoo',
-      summary: 'Implantation, configuration et soutien de votre Odoo, par une équipe qui connaît votre entreprise.',
+      summary: 'Implantation, configuration et soutien de votre Odoo, avec un seul interlocuteur qui connaît votre entreprise.',
       intro:
         'Odoo regroupe la vente, l’inventaire, la comptabilité et la clientèle dans un seul logiciel. Nous l’adaptons à votre façon de travailler et nous restons là après la mise en service.',
       includes: [
@@ -113,7 +113,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
     },
     magasin: {
       title: 'Automatisation en magasin',
-      summary: 'Étiquettes électroniques et RFID branchées sur Odoo : vos prix et votre inventaire restent à jour.',
+      summary: 'Étiquettes électroniques et RFID branchées sur Odoo, pour mettre à jour vos prix et compter votre inventaire plus simplement.',
       intro:
         'Les étiquettes de prix électroniques se mettent à jour depuis Odoo, sans réimpression. La RFID (identification par radiofréquence) permet de compter l’inventaire sans scanner chaque article.',
       includes: [
@@ -122,7 +122,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
         'Inventaire et suivi des articles par RFID',
         'Formation du personnel et soutien après l’installation',
       ],
-      benefit: 'Le prix en tablette correspond au prix en caisse.',
+      benefit: 'Un outil pour réduire les écarts entre le prix en tablette et le prix en caisse.',
     },
     marketing: {
       title: 'Marketing automatisé',
@@ -141,7 +141,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
   en: {
     odoo: {
       title: 'Odoo support and integration',
-      summary: 'Setup, configuration and support for your Odoo, by a team that knows your business.',
+      summary: 'Setup, configuration and support for your Odoo, with one point of contact who knows your business.',
       intro:
         'Odoo brings sales, inventory, accounting and customers together in one system. We adapt it to the way you work, and we stay with you after launch.',
       includes: [
@@ -194,7 +194,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
     },
     magasin: {
       title: 'In-store automation',
-      summary: 'Electronic shelf labels and RFID connected to Odoo, so prices and inventory stay current.',
+      summary: 'Electronic shelf labels and RFID connected to Odoo, for simpler price updates and inventory counts.',
       intro:
         'Electronic shelf labels update from Odoo with no reprinting. RFID (radio-frequency identification) lets you count inventory without scanning each item.',
       includes: [
@@ -203,7 +203,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
         'RFID inventory and item tracking',
         'Staff training and support after installation',
       ],
-      benefit: 'The price on the shelf matches the price at checkout.',
+      benefit: 'A tool to reduce gaps between the shelf price and the checkout price.',
     },
     marketing: {
       title: 'Automated marketing',
@@ -289,7 +289,7 @@ export const copy = {
     ctaLead: 'Décrivez-nous votre situation. Nous vous répondons par courriel pour fixer une rencontre.',
     servicesPageTitle: 'Nos services',
     servicesPageLead:
-      'Odoo, intelligence artificielle, cybersécurité, magasin et marketing : six services pour les PME, offerts par une seule équipe.',
+      'Odoo, intelligence artificielle, cybersécurité, magasin et marketing : six services pour les PME, avec un seul interlocuteur.',
     includes: 'Ce qui est compris',
     askAbout: 'Parler de ce service',
     aboutTitle: 'La technologie des grandes entreprises,',
@@ -308,7 +308,7 @@ export const copy = {
     values: [
       { title: 'Clarté', body: 'Des mots simples, un plan écrit et un prix connu d’avance.' },
       { title: 'Fiabilité', body: 'Nous faisons ce qui est prévu, et nous vous disons où nous en sommes.' },
-      { title: 'Proximité', body: 'Une équipe d’ici, qui connaît votre entreprise et répond à vos questions.' },
+      { title: 'Proximité', body: 'Un interlocuteur d’ici, qui connaît votre entreprise et répond à vos questions.' },
     ],
     contactTitle: 'Parlons de',
     contactAccent: 'votre projet.',
@@ -392,7 +392,7 @@ export const copy = {
     ctaLead: 'Tell us about your situation. We will reply by email to set up a meeting.',
     servicesPageTitle: 'Our services',
     servicesPageLead:
-      'Odoo, artificial intelligence, cybersecurity, retail and marketing: six services for small and mid-sized businesses, delivered by one team.',
+      'Odoo, artificial intelligence, cybersecurity, retail and marketing: six services for small and mid-sized businesses, with one point of contact.',
     includes: 'What is included',
     askAbout: 'Discuss this service',
     aboutTitle: 'Big-company technology,',
@@ -411,7 +411,7 @@ export const copy = {
     values: [
       { title: 'Clarity', body: 'Plain words, a written plan and a price known in advance.' },
       { title: 'Reliability', body: 'We do what was planned, and we tell you where things stand.' },
-      { title: 'Proximity', body: 'A local team that knows your business and answers your questions.' },
+      { title: 'Proximity', body: 'A local point of contact who knows your business and answers your questions.' },
     ],
     contactTitle: 'Tell us about',
     contactAccent: 'your project.',

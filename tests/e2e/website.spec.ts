@@ -84,6 +84,16 @@ test('home presents the brand slogan, six services, the method and clear pricing
   await expect(page.getByRole('link', { name: 'How pricing works' })).toHaveAttribute('href', '/en#prix');
 });
 
+test('no page promises a team or identical prices on the shelf and at checkout', async ({ page }) => {
+  for (const url of [...pages.fr, ...pages.en]) {
+    await page.goto(url);
+    // Visible text, meta tags and JSON-LD. “Votre équipe” and “your team” are the client's own.
+    const html = await page.content();
+    expect(html, url).not.toMatch(/(une|seule|notre) équipe|équipe d[’']ici|(by a|one|local|our) team/i);
+    expect(html, url).not.toMatch(/correspond au prix en caisse|matches the price at checkout/i);
+  }
+});
+
 test('no retired vehicle-export content or price appears on any page', async ({ page }) => {
   for (const url of [...pages.fr, ...pages.en]) {
     await page.goto(url);
