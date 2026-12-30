@@ -127,7 +127,7 @@ export function Home({ locale }: Language) {
           <div className="buttons">
             <Pill to={href(locale, 'contact')}>{t.talk}</Pill>
             <Pill to={href(locale, 'home', 'prix')} variant="light">
-              {t.seePlans}
+              {t.seePricing}
             </Pill>
           </div>
           <p className="hero-support">

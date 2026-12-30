@@ -78,8 +78,10 @@ test('home presents the brand slogan, six services, the method and clear pricing
   await expect(page.locator('#methode .steps > li')).toHaveCount(3);
   await expect(page.locator('#prix')).toContainText('Prix clair');
   await expect(page.getByRole('link', { name: 'Parlons de votre projet' }).first()).toHaveAttribute('href', '/nous-joindre');
+  await expect(page.getByRole('link', { name: 'Comment fonctionne le prix' })).toHaveAttribute('href', '/#prix');
   await page.goto('/en');
   await expect(page.locator('h1')).toHaveText('Big-company tech, sized for small business.');
+  await expect(page.getByRole('link', { name: 'How pricing works' })).toHaveAttribute('href', '/en#prix');
 });
 
 test('no retired vehicle-export content or price appears on any page', async ({ page }) => {
