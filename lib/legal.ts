@@ -177,7 +177,7 @@ export const privacy: Record<Locale, LegalPage> = {
         items: [
           'Ceux que vous nous envoyez : nom, courriel, entreprise et contenu de votre message.',
           'Pour nos clients : coordonnées des personnes-ressources et renseignements de facturation. Les données de paiement sont traitées par Stripe.',
-          'Quand vous utilisez l’espace client (portail.canaimpex.com) : votre courriel de connexion, votre mot de passe (enregistré sous forme chiffrée), vos réglages de double authentification, vos demandes de soutien et un journal des connexions (date, adresse IP, appareil), pour la sécurité de votre compte. Un témoin de session vous garde connecté.',
+          'Quand vous utilisez l’espace client (portail.canaimpex.com) : votre courriel de connexion, votre mot de passe (nous n’en conservons qu’une empreinte, jamais le mot de passe lui-même), vos réglages de double authentification, vos demandes de soutien et un journal des connexions (date, adresse IP, appareil), pour la sécurité de votre compte. Un témoin de session vous garde connecté.',
           'Pendant nos services : nous pouvons avoir accès aux renseignements personnels contenus dans les systèmes de nos clients. Nous les traitons alors seulement pour le compte du client, selon notre contrat avec lui.',
           'Les données techniques de navigation enregistrées par notre hébergeur (adresse IP, type de navigateur, pages consultées), utilisées pour la sécurité et le bon fonctionnement du site.',
         ],
@@ -280,7 +280,7 @@ export const privacy: Record<Locale, LegalPage> = {
         items: [
           'What you send us: name, email, company and the content of your message.',
           'For our clients: contact details of the people we work with and billing information. Payment data is processed by Stripe.',
-          'When you use the client area (portail.canaimpex.com): your login email, your password (stored in encrypted form), your two-factor settings, your support requests and a sign-in log (date, IP address, device), to keep your account secure. A session cookie keeps you signed in.',
+          'When you use the client area (portail.canaimpex.com): your login email, your password (we keep only a hash, never the password itself), your two-factor settings, your support requests and a sign-in log (date, IP address, device), to keep your account secure. A session cookie keeps you signed in.',
           'During our services: we may have access to personal information held in our clients’ systems. We handle it only on the client’s behalf, under our agreement with them.',
           'Technical browsing data recorded by our hosting provider (IP address, browser type, pages visited), used for security and to keep the site running.',
         ],
