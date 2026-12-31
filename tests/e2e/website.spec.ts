@@ -165,6 +165,41 @@ test('no page promises a team or identical prices on the shelf and at checkout',
   }
 });
 
+test('no page announces a contract term, a notice period or a fixed price: the agreement sets them', async ({ page }) => {
+  for (const url of everyPage) {
+    await page.goto(url);
+    // Visible text, meta tags and JSON-LD.
+    const html = await page.content();
+    expect(html, url).not.toMatch(/prix (mensuel )?(est )?fixe|fixed (monthly )?price|>Fixe,|>Fixed,/i);
+    // The privacy policy has its own periods: 12 months for the sign-in log, 30 days to answer a request.
+    if (/confidentialite|privacy/.test(url)) continue;
+    expect(html, url).not.toMatch(/12[\s-](mois|months?)|30[\s-](jours|days?)/i);
+  }
+});
+
+test('the legal pages keep their notice and say who is in charge, which suppliers are used and what the agreement sets', async ({ page }) => {
+  for (const [url, notice, present, absent] of [
+    ['/confidentialite', 'Modèle à faire valider',
+      ['Le secrétaire de Cana Impex Group inc. est responsable', 'portail.canaimpex.com', 'Google Analytics n’est pas utilisé.', 'Vercel (États-Unis)', 'Cloudflare (États-Unis)', 'Google (États-Unis)', 'Stripe (États-Unis et Canada)', '2 ans après', '6 ans après', 'avec diligence', 'LPRPDE', 'Commissariat à la protection de la vie privée du Canada'],
+      /président|Loi 25|adresse postale|_ga|tenus de les protéger|nous évaluons|registre/i],
+    ['/en/privacy', 'Template pending review',
+      ['The Secretary of Cana Impex Group Inc. is in charge', 'portail.canaimpex.com', 'Google Analytics is not used.', 'Vercel (United States)', 'Cloudflare (United States)', 'Google (United States)', 'Stripe (United States and Canada)', '2 years after', '6 years after', 'promptly notify', 'PIPEDA', 'Office of the Privacy Commissioner of Canada'],
+      /president|Law 25|mailing address|_ga|required to protect|we assess|register/i],
+    ['/conditions', 'Modèle à faire valider',
+      ['ils ne sont pas offerts aux consommateurs', 'Votre contrat signé l’emporte', 'qui dit aussi si et comment il peut changer', 'Vous les connaissez avant de signer.', 'Utilisation du site', 'ni partenaire officiel', 'NEQ 1182590993'],
+      /président|font partie des présentes/i],
+    ['/en/terms', 'Template pending review',
+      ['they are not offered to consumers', 'Your signed agreement prevails', 'whether and how it may change', 'You know them before you sign.', 'Use of the website', 'neither an official partner', 'NEQ 1182590993'],
+      /president|form part of these terms/i],
+  ] as [string, string, string[], RegExp][]) {
+    await page.goto(url);
+    await expect(page.locator('main .notice strong'), url).toHaveText(notice);
+    const main = page.locator('main');
+    for (const text of present) await expect(main, url).toContainText(text);
+    await expect(main, url).not.toContainText(absent);
+  }
+});
+
 test('no retired vehicle-export content or price appears on any page', async ({ page }) => {
   for (const url of everyPage) {
     await page.goto(url);
