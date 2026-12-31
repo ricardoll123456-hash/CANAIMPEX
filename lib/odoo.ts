@@ -18,7 +18,7 @@ export const odooPage = {
     },
     {
       title: 'Vous utilisez déjà Odoo',
-      body: 'On part de votre configuration actuelle : ce qui fonctionne, ce qui bloque et ce qui manque. Le soutien couvre ensuite vos questions, les corrections et les améliorations.',
+      body: 'On part de votre configuration actuelle : ce qui fonctionne, ce qui bloque et ce qui manque, même si une autre firme a commencé le projet. Le soutien couvre ensuite vos questions, les corrections et les améliorations.',
     },
   ],
   includesLabel: 'Ce qui est compris',
@@ -32,7 +32,7 @@ export const odooPage = {
   steps: [
     {
       title: 'On se rencontre',
-      body: 'Vous montrez comment vous travaillez et ce qui vous fait perdre du temps. La rencontre peut se faire en personne.',
+      body: 'Vous montrez comment vous travaillez et ce qui vous fait perdre du temps. La rencontre peut se faire en personne, à Gatineau ou à Ottawa.',
     },
     {
       title: 'On écrit le plan',
@@ -55,6 +55,15 @@ export const odooPage = {
       question: 'Êtes-vous un partenaire officiel d’Odoo ?',
       answer:
         'Non. Cana Impex Group inc. est une entreprise indépendante. Elle n’est ni partenaire officielle d’Odoo ni certifiée par Odoo.',
+    },
+    {
+      question: 'Pouvez-vous reprendre un projet commencé par une autre firme ?',
+      answer:
+        'Oui. On regarde ensemble ce qui est en place et ce qui reste à faire, puis vous recevez un plan écrit pour la suite.',
+    },
+    {
+      question: 'Avec quels hébergements Odoo travaillez-vous ?',
+      answer: 'Odoo.sh, ou votre propre serveur, y compris avec Odoo Community.',
     },
     {
       question: 'Combien coûte le service ?',
