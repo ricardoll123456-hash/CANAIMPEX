@@ -4,7 +4,7 @@ Dépôt `ricardoll123456-hash/CANAIMPEX`, projet Vercel `canaimpex`, production 
 
 ## Adresses
 
-Le français est servi à la racine (`/`, `/services`, `/a-propos`, `/nous-joindre`, `/conditions`, `/confidentialite`), l’anglais sous `/en` (`/en/services`, `/en/about`, `/en/contact`, `/en/terms`, `/en/privacy`). `proxy.ts` réécrit les adresses françaises vers le segment interne `[locale]=fr` et redirige `/fr/...` vers la racine. Les anciennes adresses (site de décembre 2026 avec l’anglais à la racine, pages automobiles, ancien studio, ancien site statique) sont redirigées de façon permanente (308) dans `next.config.ts`. Les balises `hreflang` sont `fr-CA`, `en-CA` et `x-default` (français).
+Le français est servi à la racine (`/`, `/services`, `/services/odoo`, `/a-propos`, `/nous-joindre`, `/conditions`, `/confidentialite`), l’anglais sous `/en` (`/en/services`, `/en/about`, `/en/contact`, `/en/terms`, `/en/privacy`). `proxy.ts` réécrit les adresses françaises vers le segment interne `[locale]=fr` et redirige `/fr/...` vers la racine. Les anciennes adresses (site de décembre 2026 avec l’anglais à la racine, pages automobiles, ancien studio, ancien site statique) sont redirigées de façon permanente (308) dans `next.config.ts`. Les balises `hreflang` sont `fr-CA`, `en-CA` et `x-default` (français). La page `/services/odoo` n’a pas encore de version anglaise : elle n’a donc aucune balise `hreflang`, son bouton EN mène à `/en/services#odoo`, et `/en/services/odoo` y redirige de façon temporaire (307). Pour ajouter l’anglais : donner une adresse à `routes.odoo.en` dans `lib/content.ts`, écrire le texte, puis retirer cette redirection de `next.config.ts`.
 
 ## Environnement
 

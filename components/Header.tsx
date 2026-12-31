@@ -16,8 +16,9 @@ export function Logo({ locale }: { locale: Locale }) {
   );
 }
 
+/** The page behind an address. Pre-rendered French pages see their internal address, /fr/... (proxy.ts). */
 export function currentPage(pathname: string, locale: Locale): PageKey {
-  const slug = pathname.replace(/^\/en(?=\/|$)/, '').replace(/^\//, '').replace(/\/$/, '');
+  const slug = pathname.replace(/^\/(fr|en)(?=\/|$)/, '').replace(/^\//, '').replace(/\/$/, '');
   return pageFromSlug(locale, slug) ?? 'home';
 }
 
@@ -39,6 +40,7 @@ export function Header({ locale }: { locale: Locale }) {
   const page = currentPage(pathname, locale);
   const t = copy[locale];
   const language: Locale = locale === 'fr' ? 'en' : 'fr';
+  const languageUrl = href(language, page);
   const links: [string, string, PageKey | null][] = [
     [href(locale, 'services'), t.services, 'services'],
     [href(locale, 'home', 'methode'), t.method, null],
@@ -72,7 +74,12 @@ export function Header({ locale }: { locale: Locale }) {
         <Logo locale={locale} />
         <nav ref={menu} id="nav" aria-label={t.mainNav}>
           {links.map(([url, title, key]) => (
-            <Link href={url} key={url} aria-current={key && key === page ? 'page' : undefined}>
+            <Link
+              href={url}
+              key={url}
+              // "true" marks the section a service page belongs to.
+              aria-current={key === page ? 'page' : key === 'services' && page === 'odoo' ? 'true' : undefined}
+            >
               {title}
             </Link>
           ))}
@@ -90,13 +97,15 @@ export function Header({ locale }: { locale: Locale }) {
             className="lang"
             hrefLang={language === 'fr' ? 'fr-CA' : 'en-CA'}
             lang={language === 'fr' ? 'fr-CA' : 'en-CA'}
-            href={href(language, page)}
+            href={languageUrl}
             aria-label={t.switchLabel}
             onClick={(event) => {
               if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
                 window.dispatchEvent(new Event('cana-language-change'));
               }
-              event.currentTarget.href = href(language, page) + location.search + location.hash;
+              // A page without a translation leads to a section: keep that anchor rather than the current one.
+              const [path, anchor] = languageUrl.split('#');
+              event.currentTarget.href = path + location.search + (anchor ? '#' + anchor : location.hash);
             }}
           >
             <Globe size={17} strokeWidth={1.75} aria-hidden="true" />

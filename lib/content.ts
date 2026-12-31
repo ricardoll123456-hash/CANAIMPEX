@@ -19,13 +19,21 @@ export const routes = {
   terms: { fr: 'conditions', en: 'terms' },
   privacy: { fr: 'confidentialite', en: 'privacy' },
   received: { fr: 'demande-recue', en: 'request-received' },
+  // French only for now: give it an English address here once the English text exists.
+  odoo: { fr: 'services/odoo', en: null },
 } as const;
 export type PageKey = keyof typeof routes;
 /** Pages listed in the sitemap and pre-rendered. */
-export const publicPages: PageKey[] = ['home', 'services', 'about', 'contact', 'terms', 'privacy'];
+export const publicPages: PageKey[] = ['home', 'services', 'odoo', 'about', 'contact', 'terms', 'privacy'];
 
-export function href(locale: Locale, page: PageKey = 'home', hash = '') {
+export function hasPage(locale: Locale, page: PageKey) {
+  return routes[page][locale] !== null;
+}
+
+export function href(locale: Locale, page: PageKey = 'home', hash = ''): string {
   const slug = routes[page][locale];
+  // A service page not translated yet: its section of the Services page says the same in short.
+  if (slug === null) return href(locale, 'services', page);
   const base = locale === 'fr' ? '/' + slug : '/en' + (slug ? '/' + slug : '');
   return base + (hash ? '#' + hash : '');
 }
@@ -34,8 +42,9 @@ export function pageFromSlug(locale: Locale, slug: string): PageKey | undefined 
   return (Object.keys(routes) as PageKey[]).find((key) => routes[key][locale] === slug);
 }
 
-/** Alternate links for a page: French is the default language. */
-export function alternates(page: PageKey) {
+/** Alternate links for a page: French is the default language. A page in one language has none. */
+export function alternates(page: PageKey): Record<string, string> {
+  if (!locales.every((locale) => hasPage(locale, page))) return {};
   return {
     'fr-CA': href('fr', page),
     'en-CA': href('en', page),
@@ -45,6 +54,11 @@ export function alternates(page: PageKey) {
 
 export const serviceIds = ['odoo', 'ia', 'formation', 'cyber', 'magasin', 'marketing'] as const;
 export type ServiceId = (typeof serviceIds)[number];
+
+/** Where to read about a service: its own page when it has one in this language, else its section of the Services page. */
+export function serviceHref(locale: Locale, id: ServiceId) {
+  return id === 'odoo' ? href(locale, 'odoo') : href(locale, 'services', id);
+}
 
 type Service = {
   title: string;
@@ -60,7 +74,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
   fr: {
     odoo: {
       title: 'Soutien et intégration Odoo',
-      summary: 'Implantation, configuration et soutien de votre Odoo, par une équipe qui connaît votre entreprise.',
+      summary: 'Implantation, configuration et soutien de votre Odoo, avec un seul interlocuteur qui connaît votre entreprise.',
       intro:
         'Odoo regroupe la vente, l’inventaire, la comptabilité et la clientèle dans un seul logiciel. Nous l’adaptons à votre façon de travailler et nous restons là après la mise en service.',
       includes: [
@@ -113,7 +127,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
     },
     magasin: {
       title: 'Automatisation en magasin',
-      summary: 'Étiquettes électroniques et RFID branchées sur Odoo : vos prix et votre inventaire restent à jour.',
+      summary: 'Étiquettes électroniques et RFID branchées sur Odoo, pour mettre à jour vos prix et compter votre inventaire plus simplement.',
       intro:
         'Les étiquettes de prix électroniques se mettent à jour depuis Odoo, sans réimpression. La RFID (identification par radiofréquence) permet de compter l’inventaire sans scanner chaque article.',
       includes: [
@@ -122,7 +136,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
         'Inventaire et suivi des articles par RFID',
         'Formation du personnel et soutien après l’installation',
       ],
-      benefit: 'Le prix en tablette correspond au prix en caisse.',
+      benefit: 'Un outil pour réduire les écarts entre le prix en tablette et le prix en caisse.',
     },
     marketing: {
       title: 'Marketing automatisé',
@@ -141,7 +155,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
   en: {
     odoo: {
       title: 'Odoo support and integration',
-      summary: 'Setup, configuration and support for your Odoo, by a team that knows your business.',
+      summary: 'Setup, configuration and support for your Odoo, with one point of contact who knows your business.',
       intro:
         'Odoo brings sales, inventory, accounting and customers together in one system. We adapt it to the way you work, and we stay with you after launch.',
       includes: [
@@ -194,7 +208,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
     },
     magasin: {
       title: 'In-store automation',
-      summary: 'Electronic shelf labels and RFID connected to Odoo, so prices and inventory stay current.',
+      summary: 'Electronic shelf labels and RFID connected to Odoo, for simpler price updates and inventory counts.',
       intro:
         'Electronic shelf labels update from Odoo with no reprinting. RFID (radio-frequency identification) lets you count inventory without scanning each item.',
       includes: [
@@ -203,7 +217,7 @@ export const services: Record<Locale, Record<ServiceId, Service>> = {
         'RFID inventory and item tracking',
         'Staff training and support after installation',
       ],
-      benefit: 'The price on the shelf matches the price at checkout.',
+      benefit: 'A tool to reduce gaps between the shelf price and the checkout price.',
     },
     marketing: {
       title: 'Automated marketing',
@@ -240,14 +254,16 @@ export const copy = {
     footerNav: 'Liens du pied de page',
     switchLabel: 'Read in English',
     location: 'Gatineau · Région de la capitale nationale',
+    homeTitle: 'Odoo, IA et cybersécurité',
+    homeAccent: 'pour les PME, à Gatineau.',
     slogan: 'La techno des grands,',
     sloganAccent: 'à la taille des PME.',
     support: 'Un seul interlocuteur. Zéro jargon.',
     description:
       'Odoo, IA, cybersécurité et automatisation en magasin pour les PME du Québec et du Canada. Un seul interlocuteur et un prix fixe chaque mois.',
-    lead: 'Odoo, IA, cybersécurité et automatisation en magasin. Un seul interlocuteur, aucun jargon et un prix fixe chaque mois.',
+    lead: 'Six services pour les PME du Québec et du Canada, avec un seul interlocuteur, aucun jargon et un prix fixe chaque mois.',
     talk: 'Parlons de votre projet',
-    seePlans: 'Voir les forfaits',
+    seePricing: 'Comment fonctionne le prix',
     servicesLabel: 'Nos services',
     servicesTitle: 'Six services,',
     servicesAccent: 'un seul interlocuteur.',
@@ -287,13 +303,14 @@ export const copy = {
     ctaTitle: 'Une heure pour voir',
     ctaAccent: 'ce qu’on peut simplifier.',
     ctaLead: 'Décrivez-nous votre situation. Nous vous répondons par courriel pour fixer une rencontre.',
-    servicesPageTitle: 'Nos services',
+    servicesPageTitle: 'Services Odoo, IA et cybersécurité',
+    servicesPageAccent: 'pour les PME.',
     servicesPageLead:
-      'Odoo, intelligence artificielle, cybersécurité, magasin et marketing : six services pour les PME, offerts par une seule équipe.',
+      'Odoo, intelligence artificielle, cybersécurité, magasin et marketing : six services pour les PME, avec un seul interlocuteur.',
     includes: 'Ce qui est compris',
     askAbout: 'Parler de ce service',
-    aboutTitle: 'La technologie des grandes entreprises,',
-    aboutAccent: 'pour les PME.',
+    aboutTitle: 'Services numériques pour les PME,',
+    aboutAccent: 'à Gatineau.',
     aboutLead:
       'Cana Impex Group inc. est une entreprise de Gatineau, dans la Région de la capitale nationale. Nous donnons aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
     missionLabel: 'Notre mission',
@@ -308,10 +325,10 @@ export const copy = {
     values: [
       { title: 'Clarté', body: 'Des mots simples, un plan écrit et un prix connu d’avance.' },
       { title: 'Fiabilité', body: 'Nous faisons ce qui est prévu, et nous vous disons où nous en sommes.' },
-      { title: 'Proximité', body: 'Une équipe d’ici, qui connaît votre entreprise et répond à vos questions.' },
+      { title: 'Proximité', body: 'Un interlocuteur d’ici, qui connaît votre entreprise et répond à vos questions.' },
     ],
-    contactTitle: 'Parlons de',
-    contactAccent: 'votre projet.',
+    contactTitle: 'Parlons de votre projet',
+    contactAccent: 'Odoo, IA ou cybersécurité.',
     contactLead:
       'Décrivez votre besoin, puis relisez votre demande avant de l’envoyer avec votre messagerie. Vous pouvez aussi nous écrire directement.',
     emailLabel: 'Courriel',
@@ -343,14 +360,16 @@ export const copy = {
     footerNav: 'Footer links',
     switchLabel: 'Lire en français',
     location: 'Gatineau · National Capital Region',
+    homeTitle: 'Odoo, AI and cybersecurity',
+    homeAccent: 'for small business in Gatineau.',
     slogan: 'Big-company tech,',
     sloganAccent: 'sized for small business.',
     support: 'One point of contact. Zero jargon.',
     description:
       'Odoo, AI, cybersecurity and in-store automation for small and mid-sized businesses in Québec and Canada. One point of contact and a fixed monthly price.',
-    lead: 'Odoo, AI, cybersecurity and in-store automation. One point of contact, no jargon and a fixed price every month.',
+    lead: 'Six services for small and mid-sized businesses in Québec and Canada, with one point of contact, no jargon and a fixed price every month.',
     talk: 'Tell us about your project',
-    seePlans: 'See our plans',
+    seePricing: 'How pricing works',
     servicesLabel: 'Our services',
     servicesTitle: 'Six services,',
     servicesAccent: 'one point of contact.',
@@ -390,13 +409,14 @@ export const copy = {
     ctaTitle: 'One hour to see',
     ctaAccent: 'what we can simplify.',
     ctaLead: 'Tell us about your situation. We will reply by email to set up a meeting.',
-    servicesPageTitle: 'Our services',
+    servicesPageTitle: 'Odoo, AI and cybersecurity services',
+    servicesPageAccent: 'for small business.',
     servicesPageLead:
-      'Odoo, artificial intelligence, cybersecurity, retail and marketing: six services for small and mid-sized businesses, delivered by one team.',
+      'Odoo, artificial intelligence, cybersecurity, retail and marketing: six services for small and mid-sized businesses, with one point of contact.',
     includes: 'What is included',
     askAbout: 'Discuss this service',
-    aboutTitle: 'Big-company technology,',
-    aboutAccent: 'for small business.',
+    aboutTitle: 'Digital services for small business,',
+    aboutAccent: 'in Gatineau.',
     aboutLead:
       'Cana Impex Group Inc. is a Gatineau company in the National Capital Region. We give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',
     missionLabel: 'Our mission',
@@ -411,10 +431,10 @@ export const copy = {
     values: [
       { title: 'Clarity', body: 'Plain words, a written plan and a price known in advance.' },
       { title: 'Reliability', body: 'We do what was planned, and we tell you where things stand.' },
-      { title: 'Proximity', body: 'A local team that knows your business and answers your questions.' },
+      { title: 'Proximity', body: 'A local point of contact who knows your business and answers your questions.' },
     ],
-    contactTitle: 'Tell us about',
-    contactAccent: 'your project.',
+    contactTitle: 'Tell us about your project:',
+    contactAccent: 'Odoo, AI or cybersecurity.',
     contactLead:
       'Describe what you need, then review your request before sending it through your email app. You can also write to us directly.',
     emailLabel: 'Email',
@@ -429,6 +449,39 @@ export const copy = {
     notFoundBody: 'This page does not exist or has moved.',
   },
 } as const;
+
+/** Browser and search-result titles. The legal pages and the request status keep their heading followed by the full name. */
+export const pageTitles: Record<Locale, Partial<Record<PageKey, string>>> = {
+  fr: {
+    home: 'Odoo, IA et cybersécurité pour PME à Gatineau | Cana Impex',
+    services: 'Services Odoo, IA et cybersécurité pour PME | Cana Impex',
+    odoo: 'Soutien et intégration Odoo à Gatineau | Cana Impex',
+    about: 'À propos : services numériques à Gatineau | Cana Impex',
+    contact: 'Nous joindre : Odoo, IA et sécurité à Gatineau | Cana Impex',
+  },
+  en: {
+    home: 'Odoo, AI and cybersecurity for SMBs in Gatineau | Cana Impex',
+    services: 'Odoo, AI and cybersecurity services for SMBs | Cana Impex',
+    about: 'About us: digital services in Gatineau | Cana Impex',
+    contact: 'Contact us: Odoo, AI and security in Gatineau | Cana Impex',
+  },
+};
+
+/** Search-result descriptions, about 150 characters, for the pages whose introduction is longer than that. */
+export const pageDescriptions: Record<Locale, Partial<Record<PageKey, string>>> = {
+  fr: {
+    about:
+      'Cana Impex, à Gatineau, offre aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur et un prix fixe.',
+    privacy:
+      'Quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment exercer vos droits selon la Loi 25 du Québec.',
+  },
+  en: {
+    about:
+      'Cana Impex, in Gatineau, gives small and mid-sized businesses in Québec and Canada big-company technology, with one point of contact and a fixed price.',
+    privacy:
+      'What personal information Cana Impex Group Inc. collects, why, and how you can exercise your rights under Québec’s Law 25.',
+  },
+};
 
 /**
  * Testimonial slot: stays empty until a real client gives written permission to be quoted.

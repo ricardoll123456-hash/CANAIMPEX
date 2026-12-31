@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next';
-import { alternates, href, locales, publicPages, siteUrl } from '@/lib/content';
+import { alternates, hasPage, href, locales, publicPages, siteUrl } from '@/lib/content';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return publicPages.flatMap((page) =>
-    locales.map((locale) => ({
+    locales.filter((locale) => hasPage(locale, page)).map((locale) => ({
       url: siteUrl + href(locale, page),
       changeFrequency: 'monthly' as const,
       priority: page === 'home' ? 1 : 0.7,
