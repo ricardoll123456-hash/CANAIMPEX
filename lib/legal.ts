@@ -215,13 +215,13 @@ export const privacy: Record<Locale, LegalPage> = {
       {
         heading: 'Communication à des tiers',
         paragraphs: [
-          'L’espace client est hébergé par Cana Impex Group inc., au Québec.',
+          'Les données de l’espace client sont hébergées sur le serveur de Cana Impex Group inc., au Québec. Une copie de sauvegarde chiffrée est aussi conservée sur Google Drive et peut donc se trouver à l’extérieur du Québec.',
           'Nous communiquons des renseignements seulement aux fournisseurs dont nous avons besoin pour exercer nos activités. Ces fournisseurs peuvent conserver des renseignements à l’extérieur du Québec :',
         ],
         items: [
           'Vercel (États-Unis) : hébergement du site et, avec votre accord, mesure d’audience.',
           'Cloudflare (États-Unis) : acheminement des courriels et protection de l’espace client.',
-          'Google (États-Unis) : messagerie.',
+          'Google (États-Unis) : messagerie et copies de sauvegarde chiffrées.',
           'Stripe (États-Unis et Canada) : paiements.',
         ],
       },
@@ -318,13 +318,13 @@ export const privacy: Record<Locale, LegalPage> = {
       {
         heading: 'Sharing with third parties',
         paragraphs: [
-          'The client area is hosted by Cana Impex Group Inc. in Québec.',
+          'Client area data is hosted on Cana Impex Group Inc.’s server in Québec. An encrypted backup copy is also kept on Google Drive and may therefore be located outside Québec.',
           'We only share information with the suppliers we need to run our business. These suppliers may store information outside Québec:',
         ],
         items: [
           'Vercel (United States): website hosting and, with your consent, audience measurement.',
           'Cloudflare (United States): email routing and protection of the client area.',
-          'Google (United States): email.',
+          'Google (United States): email and encrypted backup copies.',
           'Stripe (United States and Canada): payments.',
         ],
       },
