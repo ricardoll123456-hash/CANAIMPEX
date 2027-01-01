@@ -1,7 +1,8 @@
 import { email, type Locale } from './content';
 
 export type LegalSection = { heading: string; paragraphs: string[]; items?: string[] };
-export type LegalPage = { title: string; lead: string; sections: LegalSection[] };
+/** `updated`: the page's own revision date, when it differs from the one in lib/content.ts. */
+export type LegalPage = { title: string; lead: string; updated?: string; sections: LegalSection[] };
 
 // Both pages are general templates to be validated by legal counsel. They quote no price.
 export const terms: Record<Locale, LegalPage> = {
@@ -162,6 +163,7 @@ export const terms: Record<Locale, LegalPage> = {
 export const privacy: Record<Locale, LegalPage> = {
   fr: {
     title: 'Politique de confidentialité',
+    updated: 'Dernière mise à jour : janvier 2027',
     lead: 'Cette politique explique quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment vous pouvez exercer vos droits, conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec et, pour les personnes à l’extérieur du Québec, à la loi fédérale (LPRPDE).',
     sections: [
       {
@@ -265,6 +267,7 @@ export const privacy: Record<Locale, LegalPage> = {
   },
   en: {
     title: 'Privacy policy',
+    updated: 'Last updated: January 2027',
     lead: 'This policy explains what personal information Cana Impex Group Inc. collects, why, and how you can exercise your rights, in accordance with Québec’s Act respecting the protection of personal information in the private sector and, for people outside Québec, the federal law (PIPEDA).',
     sections: [
       {
