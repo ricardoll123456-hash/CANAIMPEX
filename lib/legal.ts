@@ -163,7 +163,7 @@ export const terms: Record<Locale, LegalPage> = {
 export const privacy: Record<Locale, LegalPage> = {
   fr: {
     title: 'Politique de confidentialité',
-    updated: 'Dernière mise à jour : janvier 2027',
+    updated: 'Dernière mise à jour : janvier 2027',
     lead: 'Cette politique explique quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment vous pouvez exercer vos droits, conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec et, pour les personnes à l’extérieur du Québec, à la loi fédérale (LPRPDE).',
     sections: [
       {
