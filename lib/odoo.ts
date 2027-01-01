@@ -68,7 +68,7 @@ export const odooPage = {
     {
       question: 'Combien coûte le service ?',
       answer:
-        'Le prix de votre forfait est mensuel. Il dépend des services choisis et il est fixé par écrit dans votre contrat. Les taxes sont en sus.',
+        'Le prix de votre forfait est mensuel. Il dépend des services choisis et il est fixé par écrit dans votre contrat, qui dit aussi si et comment il peut changer. Les taxes sont en sus.',
     },
     {
       question: 'Qui détient les licences Odoo ?',
