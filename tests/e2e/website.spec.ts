@@ -165,6 +165,43 @@ test('no page promises a team or identical prices on the shelf and at checkout',
   }
 });
 
+test('no page announces a contract term, a notice period or a fixed price: the agreement sets them', async ({ page }) => {
+  for (const url of everyPage) {
+    await page.goto(url);
+    // Visible text, meta tags and JSON-LD.
+    const html = await page.content();
+    expect(html, url).not.toMatch(/prix (mensuel )?(est )?fixe|fixed (monthly )?price|>Fixe,|>Fixed,/i);
+    // The privacy policy has its own periods: 12 months for the sign-in log, 30 days to answer a request.
+    if (/confidentialite|privacy/.test(url)) continue;
+    expect(html, url).not.toMatch(/12[\s-](mois|months?)|30[\s-](jours|days?)/i);
+  }
+});
+
+test('the legal pages keep their notice and say who is in charge, which suppliers are used and what the agreement sets', async ({ page }) => {
+  for (const [url, notice, present, absent] of [
+    ['/confidentialite', 'Modèle à faire valider',
+      ['Le secrétaire de Cana Impex Group inc. est responsable', 'portail.canaimpex.com', 'qu’une empreinte, jamais le mot de passe lui-même', 'Google Analytics n’est pas utilisé.', 'Vercel (États-Unis)', 'Cloudflare (États-Unis)', 'sauvegarde chiffrée est aussi conservée sur Google Drive', 'messagerie et copies de sauvegarde chiffrées', 'Stripe (États-Unis et Canada)', '2 ans après', '6 ans après', 'avec diligence', 'LPRPDE', 'Commissariat à la protection de la vie privée du Canada'],
+      /président|Loi 25|adresse postale|_ga|tenus de les protéger|nous évaluons|registre/i],
+    ['/en/privacy', 'Template pending review',
+      ['The Secretary of Cana Impex Group Inc. is in charge', 'portail.canaimpex.com', 'only a hash, never the password itself', 'Google Analytics is not used.', 'Vercel (United States)', 'Cloudflare (United States)', 'encrypted backup copy is also kept on Google Drive', 'email and encrypted backup copies', 'Stripe (United States and Canada)', '2 years after', '6 years after', 'promptly notify', 'PIPEDA', 'Office of the Privacy Commissioner of Canada'],
+      /president|Law 25|mailing address|_ga|required to protect|we assess|register/i],
+    ['/conditions', 'Modèle à faire valider',
+      ['ils ne sont pas offerts aux consommateurs', 'Votre contrat signé l’emporte', 'qui dit aussi si et comment il peut changer', 'Vous les connaissez avant de signer.', 'Utilisation du site', 'ni partenaire officiel', 'NEQ 1182590993'],
+      /président|font partie des présentes/i],
+    ['/en/terms', 'Template pending review',
+      ['they are not offered to consumers', 'Your signed agreement prevails', 'whether and how it may change', 'You know them before you sign.', 'Use of the website', 'neither an official partner', 'NEQ 1182590993'],
+      /president|form part of these terms/i],
+  ] as [string, string, string[], RegExp][]) {
+    await page.goto(url);
+    await expect(page.locator('main .notice strong'), url).toHaveText(notice);
+    const main = page.locator('main');
+    for (const text of present) await expect(main, url).toContainText(text);
+    await expect(main, url).not.toContainText(absent);
+    // Same laws in the search-result description as in the introduction.
+    await expect(page.locator('meta[name=description]'), url).not.toHaveAttribute('content', /Loi 25|Law 25/);
+  }
+});
+
 test('no retired vehicle-export content or price appears on any page', async ({ page }) => {
   for (const url of everyPage) {
     await page.goto(url);
@@ -368,6 +405,14 @@ test('consent banner loads nothing optional before a choice and can be reopened'
   await page.getByRole('button', { name: 'Gérer mes témoins' }).click();
   await expect(banner).toBeVisible();
   await expect(banner.getByRole('checkbox', { name: /Mesure d’audience/ })).toBeVisible();
+  // Google Analytics is not used: neither language offers it.
+  await expect(banner).toContainText('Vercel Web Analytics');
+  await expect(banner).not.toContainText('Google');
+  await page.goto('/en');
+  await page.getByRole('button', { name: 'Manage cookies' }).click();
+  const english = page.getByRole('region', { name: 'Your cookie choices' });
+  await expect(english).toContainText('Vercel Web Analytics');
+  await expect(english).not.toContainText('Google');
 });
 
 // Photos: every image loads (no broken image, no JS error) on the main pages, on desktop and mobile, in French and English.

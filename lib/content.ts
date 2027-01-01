@@ -260,8 +260,8 @@ export const copy = {
     sloganAccent: 'à la taille des PME.',
     support: 'Un seul interlocuteur. Zéro jargon.',
     description:
-      'Odoo, IA, cybersécurité et automatisation en magasin pour les PME du Québec et du Canada. Un seul interlocuteur et un prix fixe chaque mois.',
-    lead: 'Six services pour les PME du Québec et du Canada, avec un seul interlocuteur, aucun jargon et un prix fixe chaque mois.',
+      'Odoo, IA, cybersécurité et automatisation en magasin pour les PME du Québec et du Canada. Un seul interlocuteur, un prix mensuel écrit au contrat.',
+    lead: 'Six services pour les PME du Québec et du Canada, avec un seul interlocuteur, aucun jargon et un prix mensuel écrit au contrat.',
     talk: 'Parlons de votre projet',
     seePricing: 'Comment fonctionne le prix',
     servicesLabel: 'Nos services',
@@ -280,7 +280,7 @@ export const copy = {
       },
       {
         title: 'On propose',
-        body: 'Un plan et un prix fixe, par écrit. Vous savez ce qui sera fait, quand et pour combien.',
+        body: 'Un plan et un prix mensuel, par écrit. Vous savez ce qui sera fait, quand et pour combien.',
       },
       {
         title: 'On livre et on reste',
@@ -288,14 +288,14 @@ export const copy = {
       },
     ],
     priceLabel: 'Prix clair',
-    priceTitle: 'Fixe,',
-    priceAccent: 'chaque mois.',
+    priceTitle: 'Mensuel,',
+    priceAccent: 'écrit au contrat.',
     priceLead:
-      'Votre forfait réunit les services dont vous avez besoin, à un prix mensuel fixe confirmé par écrit avant de commencer.',
+      'Votre forfait réunit les services dont vous avez besoin, à un prix mensuel écrit au contrat avant de commencer.',
     pricePoints: [
-      'Un prix mensuel fixe, établi par écrit',
+      'Un prix mensuel, écrit au contrat',
       'Paiement mensuel par Stripe : débit préautorisé ou carte',
-      'Contrat de 12 mois, préavis de 30 jours',
+      'Durée, renouvellement et préavis écrits au contrat',
       'Taxes (TPS et TVQ) en sus',
     ],
     priceCta: 'Demander une proposition',
@@ -312,10 +312,10 @@ export const copy = {
     aboutTitle: 'Services numériques pour les PME,',
     aboutAccent: 'à Gatineau.',
     aboutLead:
-      'Cana Impex Group inc. est une entreprise de Gatineau, dans la Région de la capitale nationale. Nous donnons aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
+      'Cana Impex Group inc. est une entreprise de Gatineau, dans la Région de la capitale nationale. Nous donnons aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à un prix mensuel écrit au contrat.',
     missionLabel: 'Notre mission',
     mission:
-      'Donner aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à prix fixe.',
+      'Donner aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur, sans jargon et à un prix mensuel écrit au contrat.',
     promiseLabel: 'Notre promesse',
     promise: 'La technologie d’une grande entreprise. Un seul interlocuteur. Un prix clair chaque mois.',
     forLabel: 'Pour qui',
@@ -366,8 +366,8 @@ export const copy = {
     sloganAccent: 'sized for small business.',
     support: 'One point of contact. Zero jargon.',
     description:
-      'Odoo, AI, cybersecurity and in-store automation for small and mid-sized businesses in Québec and Canada. One point of contact and a fixed monthly price.',
-    lead: 'Six services for small and mid-sized businesses in Québec and Canada, with one point of contact, no jargon and a fixed price every month.',
+      'Odoo, AI, cybersecurity and in-store automation for SMBs in Québec and Canada. One point of contact and a monthly price set in your agreement.',
+    lead: 'Six services for small and mid-sized businesses in Québec and Canada, with one point of contact, no jargon and a monthly price set in your agreement.',
     talk: 'Tell us about your project',
     seePricing: 'How pricing works',
     servicesLabel: 'Our services',
@@ -386,7 +386,7 @@ export const copy = {
       },
       {
         title: 'We propose',
-        body: 'A plan and a fixed price, in writing. You know what will be done, when and for how much.',
+        body: 'A plan and a monthly price, in writing. You know what will be done, when and for how much.',
       },
       {
         title: 'We deliver and stay',
@@ -394,14 +394,14 @@ export const copy = {
       },
     ],
     priceLabel: 'Clear pricing',
-    priceTitle: 'Fixed,',
-    priceAccent: 'every month.',
+    priceTitle: 'Monthly,',
+    priceAccent: 'set in your agreement.',
     priceLead:
-      'Your plan combines the services you need at a fixed monthly price, confirmed in writing before we start.',
+      'Your plan combines the services you need at a monthly price set in your agreement before we start.',
     pricePoints: [
-      'A fixed monthly price, set in writing',
+      'A monthly price, set in your agreement',
       'Monthly payment through Stripe: pre-authorized debit or card',
-      '12-month agreement, 30 days’ notice',
+      'Term, renewal and notice set out in your agreement',
       'Taxes (GST and QST) extra',
     ],
     priceCta: 'Request a proposal',
@@ -418,10 +418,10 @@ export const copy = {
     aboutTitle: 'Digital services for small business,',
     aboutAccent: 'in Gatineau.',
     aboutLead:
-      'Cana Impex Group Inc. is a Gatineau company in the National Capital Region. We give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',
+      'Cana Impex Group Inc. is a Gatineau company in the National Capital Region. We give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a monthly price set in your agreement.',
     missionLabel: 'Our mission',
     mission:
-      'To give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a fixed price.',
+      'To give small and mid-sized businesses in Québec and Canada the technology of large companies, with one point of contact, no jargon and a monthly price set in your agreement.',
     promiseLabel: 'Our promise',
     promise: 'Big-company technology. One point of contact. A clear price every month.',
     forLabel: 'Who we serve',
@@ -471,15 +471,15 @@ export const pageTitles: Record<Locale, Partial<Record<PageKey, string>>> = {
 export const pageDescriptions: Record<Locale, Partial<Record<PageKey, string>>> = {
   fr: {
     about:
-      'Cana Impex, à Gatineau, offre aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur et un prix fixe.',
+      'Cana Impex, à Gatineau, offre aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur et un prix écrit au contrat.',
     privacy:
-      'Quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment exercer vos droits selon la Loi 25 du Québec.',
+      'Quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment exercer vos droits selon la loi du Québec et la loi fédérale (LPRPDE).',
   },
   en: {
     about:
-      'Cana Impex, in Gatineau, gives small and mid-sized businesses in Québec and Canada big-company technology, with one point of contact and a fixed price.',
+      'Cana Impex, in Gatineau, gives SMBs in Québec and Canada big-company technology, with one point of contact and a monthly price set in your agreement.',
     privacy:
-      'What personal information Cana Impex Group Inc. collects, why, and how you can exercise your rights under Québec’s Law 25.',
+      'What personal information Cana Impex Group Inc. collects, why, and how to exercise your rights under Québec law and federal law (PIPEDA).',
   },
 };
 
