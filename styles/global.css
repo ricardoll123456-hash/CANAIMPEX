@@ -347,9 +347,17 @@ img {
 .hero h1 em {
   display: block;
 }
+.hero-slogan {
+  margin-top: 24px;
+  color: var(--heading);
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
 .hero-lead {
   max-width: 560px;
-  margin: 24px 0 40px;
+  margin: 16px 0 40px;
   color: #e3e9f4;
   font-size: clamp(17px, 1.5vw, 20px);
 }
@@ -411,6 +419,9 @@ img {
   margin-top: 48px;
   padding: 0;
   list-style: none;
+}
+.steps.four {
+  grid-template-columns: repeat(2, 1fr);
 }
 .steps li {
   padding-top: 24px;
@@ -561,6 +572,45 @@ img {
   max-width: 680px;
   margin-top: 24px;
   font-size: 18px;
+}
+/* One service, on its own page */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  color: #e3e9f4;
+  font-size: 14px;
+  font-weight: 600;
+}
+.breadcrumb a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page-head .buttons {
+  margin-top: 32px;
+}
+.page-head .head-note {
+  margin-top: 32px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pair {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 48px;
+}
+.with-photo-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.with-photo-column .checklist {
+  margin: 32px 0 0;
+}
+.service-more {
+  margin-top: 16px;
 }
 .service-list {
   display: grid;
@@ -835,7 +885,10 @@ img {
     margin-top: 16px;
   }
   .steps,
+  .steps.four,
   .values,
+  .pair,
+  .with-photo-column,
   .price,
   .service-block,
   .contact {

@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 // French moved to the root and English to /en on 2026-12-21; vehicle exports were retired.
 // Every former address answers with a permanent (308) redirect to its new equivalent.
-const automotiveEn = ['/automobile', '/vehicles/:path*', '/quote', '/how-it-works', '/insights/:path*', '/services/:path+'];
+const automotiveEn = ['/automobile', '/vehicles/:path*', '/quote', '/how-it-works', '/insights/:path*', '/services/:path((?!odoo$).+)'];
 const redirects: [string, string][] = [
   // Pre-2026 static site
   ['/index.html', '/en'],
@@ -68,7 +68,11 @@ const config: NextConfig = {
     minimumCacheTTL: 31536000,
   },
   async redirects() {
-    return redirects.map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [
+      ...redirects.map(([source, destination]) => ({ source, destination, permanent: true })),
+      // Temporary: the Odoo page has no English version yet. Remove this line when it does.
+      { source: '/en/services/odoo', destination: '/en/services#odoo', permanent: false },
+    ];
   },
   async headers() {
     return [

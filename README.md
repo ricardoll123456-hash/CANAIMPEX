@@ -1,12 +1,12 @@
 # Cana Impex Group inc.
 
-Site Next.js bilingue des services numériques de Cana Impex Group inc. : « La techno des grands, à la taille des PME. » Le français est à la racine (`/`), l’anglais sous `/en`. Pages : accueil, services, à propos, nous joindre, conditions et confidentialité, dans les deux langues.
+Site Next.js bilingue des services numériques de Cana Impex Group inc. : « La techno des grands, à la taille des PME. » Le français est à la racine (`/`), l’anglais sous `/en`. Pages : accueil, services, à propos, nous joindre, conditions et confidentialité, dans les deux langues ; soutien et intégration Odoo, en français seulement pour l’instant.
 
 ## Développement
 
 Utiliser Node.js 24, puis `npm ci` et `npm run dev`.
 
-- Textes, adresses des pages et services : `lib/content.ts`
+- Textes, titres, descriptions, adresses des pages et services : `lib/content.ts` ; page Odoo : `lib/odoo.ts`
 - Conditions et politique de confidentialité (modèles à faire valider) : `lib/legal.ts`
 - Composants publics : `components/`, styles et variables de marque : `styles/global.css`
 - Scène 3D des services de l’accueil : `components/ServicesScene.tsx` (défilement, survol, clavier), `lib/services-scene.ts` (plateau, caméra, lumière), `lib/services-objects.ts` (un objet par service)

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { href, serviceIds, services } from '../../lib/content';
+import { href, serviceHref, serviceIds, services } from '../../lib/content';
 import { active, announceProcessor, holdDownload, scene, scrollToService } from './scene';
 
 // Home page services section: real HTML list, driven together with a 3D scene (components/ServicesScene.tsx).
@@ -32,7 +32,7 @@ for (const locale of ['fr', 'en'] as const) {
       const item = page.locator('.services-grid > li').nth(index);
       await expect(item.locator('h3')).toHaveText(services[locale][id].title);
       await expect(item.locator('p')).toHaveText(services[locale][id].summary);
-      await expect(item.getByRole('link', { name: services[locale][id].title })).toHaveAttribute('href', href(locale, 'services', id));
+      await expect(item.getByRole('link', { name: services[locale][id].title })).toHaveAttribute('href', serviceHref(locale, id));
     }
     const results = await new AxeBuilder({ page }).include(scene).analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);

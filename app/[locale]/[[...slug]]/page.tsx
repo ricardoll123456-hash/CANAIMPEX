@@ -4,8 +4,11 @@ import { About, Contact, Home, Legal, Received, ServicesPage } from '@/component
 import {
   alternates,
   copy,
+  hasPage,
   href,
+  pageDescriptions,
   pageFromSlug,
+  pageTitles,
   publicPages,
   routes,
   serviceIds,
@@ -13,6 +16,8 @@ import {
   type PageKey,
   type ServiceId,
 } from '@/lib/content';
+import { OdooPage } from '@/components/OdooPage';
+import { odooPage } from '@/lib/odoo';
 import { privacy, terms } from '@/lib/legal';
 
 type Props = {
@@ -22,35 +27,30 @@ type Props = {
 
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const locale: Locale = params.locale === 'en' ? 'en' : 'fr';
-  return [...publicPages, 'received' as const].map((page) => {
-    const slug = routes[page][locale];
-    return { slug: slug ? [slug] : [] };
-  });
+  return [...publicPages, 'received' as const]
+    .filter((page) => hasPage(locale, page))
+    .map((page) => ({ slug: routes[page][locale]?.split('/').filter(Boolean) ?? [] }));
 }
 
 function resolve(locale: Locale, slug: string[] = []): PageKey | undefined {
-  if (slug.length > 1) return undefined;
-  return pageFromSlug(locale, slug[0] ?? '');
+  return pageFromSlug(locale, slug.join('/'));
 }
 
+/** Full title of the page, or its heading alone for the pages the layout completes with the company name. */
 function titleFor(locale: Locale, page: PageKey) {
-  const t = copy[locale];
-  return {
-    home: null,
-    services: t.servicesPageTitle,
-    about: t.about,
-    contact: t.contact,
-    terms: terms[locale].title,
-    privacy: privacy[locale].title,
-    received: t.receivedTitle,
-  }[page];
+  const full = pageTitles[locale][page];
+  if (full) return { absolute: full };
+  return page === 'terms' ? terms[locale].title : page === 'privacy' ? privacy[locale].title : copy[locale].receivedTitle;
 }
 
 function descriptionFor(locale: Locale, page: PageKey) {
   const t = copy[locale];
+  const short = pageDescriptions[locale][page];
+  if (short) return short;
   return {
     home: t.description,
     services: t.servicesPageLead,
+    odoo: odooPage.lead,
     about: t.aboutLead,
     contact: t.contactLead,
     terms: terms[locale].lead,
@@ -67,23 +67,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = copy[locale];
   const title = titleFor(locale, page);
   const description = descriptionFor(locale, page);
+  const shareTitle = typeof title === 'string' ? title : title.absolute;
   const slogan = t.slogan + ' ' + t.sloganAccent;
   const url = href(locale, page);
   return {
-    title: title ?? { absolute: t.name + ' · ' + slogan },
+    title,
     description,
     alternates: { canonical: url, languages: alternates(page) },
     openGraph: {
       type: 'website',
       siteName: t.name,
       locale: locale === 'fr' ? 'fr_CA' : 'en_CA',
-      alternateLocale: locale === 'fr' ? 'en_CA' : 'fr_CA',
-      title: title ? title + ' · ' + slogan : slogan,
+      alternateLocale: Object.keys(alternates(page)).length ? (locale === 'fr' ? 'en_CA' : 'fr_CA') : undefined,
+      title: shareTitle,
       description,
       url,
       images: [{ url: '/brand/og-' + locale + '.jpg', width: 1200, height: 630, alt: slogan }],
     },
-    twitter: { card: 'summary_large_image', title: title ?? slogan, description },
+    twitter: { card: 'summary_large_image', title: shareTitle, description },
     robots: process.env.VERCEL_ENV === 'preview' ? { index: false, follow: false } : undefined,
   };
 }
@@ -98,6 +99,8 @@ export default async function Page({ params, searchParams }: Props) {
       return <Home locale={locale} />;
     case 'services':
       return <ServicesPage locale={locale} />;
+    case 'odoo':
+      return <OdooPage />;
     case 'about':
       return <About locale={locale} />;
     case 'terms':
