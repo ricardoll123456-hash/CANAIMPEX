@@ -170,32 +170,32 @@ test('no page promises a team or identical prices on the shelf and at checkout',
   }
 });
 
-test('no page announces a contract term, a notice period or a fixed price: the agreement sets them', async ({ page }) => {
+test('outside the legal pages, no page announces a contract term, a notice period or a fixed price', async ({ page }) => {
   for (const url of everyPage) {
+    // The legal pages keep the text already online, with its own periods, until their new version is approved.
+    if (/conditions|confidentialite|terms|privacy/.test(url)) continue;
     await page.goto(url);
     // Visible text, meta tags and JSON-LD.
     const html = await page.content();
     expect(html, url).not.toMatch(/prix (mensuel )?(est )?fixe|fixed (monthly )?price|>Fixe,|>Fixed,/i);
-    // The privacy policy has its own periods: 12 months for the sign-in log, 30 days to answer a request.
-    if (/confidentialite|privacy/.test(url)) continue;
     expect(html, url).not.toMatch(/12[\s-](mois|months?)|30[\s-](jours|days?)/i);
   }
 });
 
-test('the legal pages keep their notice and say who is in charge, which suppliers are used and what the agreement sets', async ({ page }) => {
+test('the legal pages keep their notice and the text already online', async ({ page }) => {
   for (const [url, notice, present, absent] of [
     ['/confidentialite', 'Modèle à faire valider',
-      ['Le secrétaire de Cana Impex Group inc. est responsable', 'portail.canaimpex.com', 'qu’une empreinte, jamais le mot de passe lui-même', 'Google Analytics n’est pas utilisé.', 'Vercel (États-Unis)', 'Cloudflare (États-Unis)', 'sauvegarde chiffrée est aussi conservée sur Google Drive', 'messagerie et copies de sauvegarde chiffrées', 'Stripe (États-Unis et Canada)', '2 ans après', '6 ans après', 'avec diligence', 'LPRPDE', 'Commissariat à la protection de la vie privée du Canada'],
-      /président|Loi 25|adresse postale|_ga|tenus de les protéger|nous évaluons|registre/i],
+      ['la personne ayant la plus haute autorité', '(Loi 25)', 'Google Analytics 4, en option', 'Commission d’accès à l’information du Québec'],
+      /secrétaire|portail\.canaimpex|Cloudflare|Google Drive|LPRPDE/i],
     ['/en/privacy', 'Template pending review',
-      ['The Secretary of Cana Impex Group Inc. is in charge', 'portail.canaimpex.com', 'only a hash, never the password itself', 'Google Analytics is not used.', 'Vercel (United States)', 'Cloudflare (United States)', 'encrypted backup copy is also kept on Google Drive', 'email and encrypted backup copies', 'Stripe (United States and Canada)', '2 years after', '6 years after', 'promptly notify', 'PIPEDA', 'Office of the Privacy Commissioner of Canada'],
-      /president|Law 25|mailing address|_ga|required to protect|we assess|register/i],
+      ['the person with the highest authority', '(Law 25)', 'Google Analytics 4, optional', 'Commission d’accès à l’information du Québec'],
+      /secretary|portail\.canaimpex|Cloudflare|Google Drive|PIPEDA/i],
     ['/conditions', 'Modèle à faire valider',
-      ['ils ne sont pas offerts aux consommateurs', 'Votre contrat signé l’emporte', 'qui dit aussi si et comment il peut changer', 'Vous les connaissez avant de signer.', 'Utilisation du site', 'ni partenaire officiel', 'NEQ 1182590993'],
-      /président|font partie des présentes/i],
+      ['Le prix de votre forfait est fixe et mensuel.', 'une durée de 12 mois', 'Un préavis écrit de 30 jours'],
+      /consommateurs|Utilisation du site|NEQ/i],
     ['/en/terms', 'Template pending review',
-      ['they are not offered to consumers', 'Your signed agreement prevails', 'whether and how it may change', 'You know them before you sign.', 'Use of the website', 'neither an official partner', 'NEQ 1182590993'],
-      /president|form part of these terms/i],
+      ['Your plan has a fixed monthly price', 'runs for 12 months', 'Written notice of 30 days'],
+      /consumers|Use of the website|NEQ/i],
   ] as [string, string, string[], RegExp][]) {
     await page.goto(url);
     await expect(page.locator('main .notice strong'), url).toHaveText(notice);
@@ -203,7 +203,7 @@ test('the legal pages keep their notice and say who is in charge, which supplier
     for (const text of present) await expect(main, url).toContainText(text);
     await expect(main, url).not.toContainText(absent);
     // Same laws in the search-result description as in the introduction.
-    await expect(page.locator('meta[name=description]'), url).not.toHaveAttribute('content', /Loi 25|Law 25/);
+    await expect(page.locator('meta[name=description]'), url).not.toHaveAttribute('content', /LPRPDE|PIPEDA/);
   }
 });
 
