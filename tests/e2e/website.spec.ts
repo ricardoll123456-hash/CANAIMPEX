@@ -207,6 +207,19 @@ test('the legal pages keep their notice and the text already online', async ({ p
   }
 });
 
+test('the privacy policy does not promise what is not in place about suppliers, and gives its revision date', async ({ page }) => {
+  for (const [url, suppliers, updated] of [
+    ['/confidentialite', /Nous communiquons des renseignements seulement aux fournisseurs/, 'Dernière mise à jour : janvier 2027'],
+    ['/en/privacy', /We only share information with the suppliers/, 'Last updated: January 2027'],
+  ] as [string, RegExp, string][]) {
+    await page.goto(url);
+    const main = page.locator('main');
+    await expect(main, url).toContainText(suppliers);
+    await expect(main, url).not.toContainText(/tenus de les protéger|nous évaluons|required to protect|we assess/i);
+    await expect(page.locator('main .updated'), url).toHaveText(updated);
+  }
+});
+
 test('no retired vehicle-export content or price appears on any page', async ({ page }) => {
   for (const url of everyPage) {
     await page.goto(url);

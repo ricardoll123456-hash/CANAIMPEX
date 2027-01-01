@@ -424,7 +424,7 @@ export function Legal({ locale, page }: Language & { page: LegalPage }) {
           <strong>{t.template}</strong>
           <p>{t.templateNote}</p>
         </div>
-        <p className="updated">{t.updated}</p>
+        <p className="updated">{page.updated ?? t.updated}</p>
         {page.sections.map((section) => (
           <section key={section.heading}>
             <h2>{section.heading}</h2>
