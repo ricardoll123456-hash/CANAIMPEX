@@ -87,6 +87,11 @@ test('the Odoo page exists in French only: reachable, honest, described to searc
   await expect(page.locator('.page-head')).toContainText('non partenaire officielle d’Odoo');
   await expect(page.locator('main')).toContainText('Elle n’est ni partenaire officielle d’Odoo ni certifiée par Odoo.');
   await expect(page.locator('main').getByRole('link', { name: 'Parlons de votre projet' }).first()).toHaveAttribute('href', '/nous-joindre?service=odoo');
+  // Facts confirmed by the owner. Odoo Online is not one of the supported hostings.
+  for (const fact of ['une autre firme', 'Odoo.sh', 'Odoo Community', 'à Gatineau ou à Ottawa']) {
+    await expect(page.locator('main')).toContainText(fact);
+  }
+  await expect(page.locator('main')).not.toContainText(/Odoo Online|Outaouais/);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
