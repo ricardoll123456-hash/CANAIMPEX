@@ -1,7 +1,8 @@
 import { email, type Locale } from './content';
 
 export type LegalSection = { heading: string; paragraphs: string[]; items?: string[] };
-export type LegalPage = { title: string; lead: string; sections: LegalSection[] };
+/** `updated`: the page's own revision date, when it differs from the one in lib/content.ts. */
+export type LegalPage = { title: string; lead: string; updated?: string; sections: LegalSection[] };
 
 // Both pages are general templates to be validated by legal counsel. They quote no price.
 export const terms: Record<Locale, LegalPage> = {
@@ -148,6 +149,7 @@ export const terms: Record<Locale, LegalPage> = {
 export const privacy: Record<Locale, LegalPage> = {
   fr: {
     title: 'Politique de confidentialité',
+    updated: 'Dernière mise à jour : janvier 2027',
     lead: 'Cette politique explique quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment vous pouvez exercer vos droits, conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25).',
     sections: [
       {
@@ -199,7 +201,7 @@ export const privacy: Record<Locale, LegalPage> = {
       {
         heading: 'Communication à des tiers',
         paragraphs: [
-          'Nous communiquons des renseignements seulement aux fournisseurs dont nous avons besoin pour exercer nos activités (hébergement, messagerie, paiement et, avec votre accord, mesure d’audience), qui sont tenus de les protéger. Certains de ces fournisseurs peuvent conserver des renseignements à l’extérieur du Québec. Avant une telle communication, nous évaluons si les renseignements bénéficieront d’une protection adéquate.',
+          'Nous communiquons des renseignements seulement aux fournisseurs dont nous avons besoin pour exercer nos activités (hébergement, messagerie, paiement et, avec votre accord, mesure d’audience). Certains de ces fournisseurs peuvent conserver des renseignements à l’extérieur du Québec.',
         ],
       },
       {
@@ -235,6 +237,7 @@ export const privacy: Record<Locale, LegalPage> = {
   },
   en: {
     title: 'Privacy policy',
+    updated: 'Last updated: January 2027',
     lead: 'This policy explains what personal information Cana Impex Group Inc. collects, why, and how you can exercise your rights, in accordance with Québec’s Act respecting the protection of personal information in the private sector (Law 25).',
     sections: [
       {
@@ -286,7 +289,7 @@ export const privacy: Record<Locale, LegalPage> = {
       {
         heading: 'Sharing with third parties',
         paragraphs: [
-          'We only share information with the suppliers we need to run our business (hosting, email, payment and, with your consent, audience measurement), who are required to protect it. Some of these suppliers may store information outside Québec. Before any such transfer, we assess whether the information will be adequately protected.',
+          'We only share information with the suppliers we need to run our business (hosting, email, payment and, with your consent, audience measurement). Some of these suppliers may store information outside Québec.',
         ],
       },
       {
