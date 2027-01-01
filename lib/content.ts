@@ -473,13 +473,13 @@ export const pageDescriptions: Record<Locale, Partial<Record<PageKey, string>>> 
     about:
       'Cana Impex, à Gatineau, offre aux PME du Québec et du Canada la technologie des grandes entreprises, avec un seul interlocuteur et un prix écrit au contrat.',
     privacy:
-      'Quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment exercer vos droits selon la loi du Québec et la loi fédérale (LPRPDE).',
+      'Quels renseignements personnels Cana Impex Group inc. recueille, pourquoi, et comment exercer vos droits selon la Loi 25 du Québec.',
   },
   en: {
     about:
       'Cana Impex, in Gatineau, gives SMBs in Québec and Canada big-company technology, with one point of contact and a monthly price set in your agreement.',
     privacy:
-      'What personal information Cana Impex Group Inc. collects, why, and how to exercise your rights under Québec law and federal law (PIPEDA).',
+      'What personal information Cana Impex Group Inc. collects, why, and how you can exercise your rights under Québec’s Law 25.',
   },
 };
 
